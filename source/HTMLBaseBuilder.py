@@ -1622,6 +1622,7 @@ class HTMLBaseBuilder(TableCellArranger, TableBuilder):
 
     def build(self, page, has_side_notes):
         self.current_page_num = int(page.pg_num)
+        self.register_pre_page(page)
         self.page_underlines = self.collect_page_underlines(page)
         visited_for_table = set()
 

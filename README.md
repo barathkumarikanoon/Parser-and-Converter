@@ -15,6 +15,8 @@ It extracts text and layout information from PDFs, classifies content into heade
 - OCR-based extraction: Chrome-Lens or Tesseract for scanned copies, Tesseract or PaddleOCR for figure-text, covering English plus 15 Indian regional languages
 - IIIF Presentation API 3.0 manifest generation for `egazette`/`sebi` image documents
 - XML caching of intermediate pdfminer output for faster iteration
+- Aligned text (`<pre>`) spaced the way `pdftotext -layout` does it
+- Automatic OCR for PDFs whose pages are images with only headers/footers as text
 
 ## Requirements
 
@@ -81,6 +83,25 @@ python -m source.Main -i test/test_pdfs/act1.pdf -o output/ -t acts
 | `-g, --logfile` | Log file path |
 | `-x, --keep-xml` | Keep intermediate XML in `cache_xml/` instead of deleting it |
 
+## Spacing in `<pre>` blocks
+
+Spaces inside `<pre>` blocks follow the column rule of `pdftotext -layout`; `pdftotext` itself is not needed.
+
+- Columns are measured per page, starting from the leftmost text of that page.
+- Text on the same line is placed by what is to its left, so columns stay aligned; vertical gaps become blank lines.
+- Spaces are added only before and between text, never after it.
+
+The result is close to `pdftotext -layout` but not always identical.
+
+## Scanned-copy detection
+
+A PDF is read with OCR, without `-sc`, when fewer than 95% of its pages have any text. It is also read with OCR when at least 80% of its pages pass both checks:
+
+1. The images on the page, one large or many small, together cover at least 40% of the page height.
+2. Fewer than 3 text lines sit on top of those images, ignoring the top and bottom 15% of the page. Header and footer text is allowed; a PDF that already has an OCR text layer stays text-based.
+
+Image width is not checked, so a narrow full-height image on every page also counts.
+
 ## IIIF manifest generation
 
 For `egazette`/`sebi` documents with extractable images, an IIIF Presentation API 3.0 manifest (`manifest/<pdfname>/manifest.json`) is written alongside the HTML, with a link to it added in the HTML. Use `-pu/--public-base-url` to get correct URLs outside local development.
@@ -99,6 +120,7 @@ source/
 ├── TableExtraction.py     # Table / borderless-table detection
 ├── Table.py                # Table building mixin
 ├── Figure.py               # Image/figure extraction
+├── ImagePage.py            # Page-image checks for scanned-copy detection
 ├── Manifest.py             # IIIF Presentation API 3.0 manifest generation (eGazette/SEBI)
 ├── CompareLevel.py         # Section/heading level comparison
 ├── FontMapper.py           # Dynamic font mapping

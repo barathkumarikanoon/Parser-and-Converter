@@ -19,7 +19,7 @@ from statistics import median
 import pytesseract
 
 from .ScanStyle import ScanStyleDetector
-from .ImagePage import image_text_page, strips_share_is_uniform
+from .ImagePage import is_image_page, most_pages_are_images
 from .Deskew import rotate_image, straighten_pixmap
 
 TESSERACT_LANG_MAP = {
@@ -226,12 +226,12 @@ class ParserTool:
                     continue
                 count = sum(len(t.text.strip()) for t in textline.findall('.//text') if t.text)
                 lines.append(box + (count,))
-            results.append(image_text_page(page_box, image_boxes, lines))
+            results.append(is_image_page(page_box, image_boxes, lines))
 
-        scanned = strips_share_is_uniform(results)
+        scanned = most_pages_are_images(results)
         if scanned:
             self.logger.info(
-                "Every page is a text strip around one large image: "
+                "Almost every page is covered by images: "
                 "the body is read as a scanned copy"
             )
         return scanned

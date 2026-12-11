@@ -2639,3 +2639,61 @@ class Page:
                     mark_pre(run)
             start = end
 
+        RIGHT_START_RATIO = 0.5
+
+        def starts_past_middle(row):
+            row_col = item_column(row[0])
+            ref_start, ref_end = self.column_bounds[row_col] if row_col is not None else (body_start, body_end)
+            return row[0]["x0"] - ref_start > (ref_end - ref_start) * RIGHT_START_RATIO
+
+        def under_blockquote(row):
+            if group_follows_blockquote(max(it["y1"] for it in row), row_height_of(row)):
+                return True
+            above = block_above(row)
+            label = None if above is None else self.all_tbs.get(above[1])
+            return label is not None and "blockquote" in label
+
+        def owns_textboxes(row):
+            own = {it["tb"] for it in row}
+            line_ids = {it["line_id"] for it in row}
+            return all(it["line_id"] in line_ids for it in items if it["tb"] in own)
+
+        for idx, row in enumerate(rows):
+            if row_info[idx][0] != "right" or any(self.all_tbs[it["tb"]] is not None for it in row):
+                continue
+            if starts_past_middle(row) and not under_blockquote(row) and owns_textboxes(row):
+                self.logger.debug(f"sparse pre lone right row on page {self.pg_num}: {row[0]['text'][:40]}")
+                mark_pre([row])
+
+        def short_unlabelled_row(idx):
+            row = rows[idx]
+            return (row_info[idx][0] in ("left", "right", "center")
+                    and row[-1]["x1"] - row[0]["x0"] <= body_width * SPARSE_MARGIN_RATIO
+                    and all(self.all_tbs[it["tb"]] is None for it in row)
+                    and not is_separator_line(" ".join(it["text"] for it in row)))
+
+        def ends_page(row):
+            bottom = min(it["y0"] for it in row)
+            own = {it["tb"] for it in row}
+            return not any(
+                tb not in own and y1 <= bottom
+                and self.all_tbs[tb] not in ("header", "footer", "footnote", "side notes")
+                and tb.extract_text_from_tb().strip()
+                for y0, y1, tb in page_spans
+            )
+
+        tail = n_rows
+        while tail > 0 and short_unlabelled_row(tail - 1):
+            tail -= 1
+        if 0 < tail < n_rows and ends_page(rows[-1]) \
+                and all(self.all_tbs[it["tb"]] == "pre" for it in rows[tail - 1]) \
+                and all(
+                    tight_pair(upper, lower) and nothing_between(upper, lower)
+                    and item_column(upper[0]) == item_column(lower[0])
+                    for upper, lower in zip(rows[tail - 1:], rows[tail:])
+                ):
+            self.logger.debug(f"sparse pre trailing rows joined on page {self.pg_num}: "
+                              f"{[row[0]['text'][:40] for row in rows[tail:]]}")
+            for row in rows[tail:]:
+                mark_pre([row])
+
