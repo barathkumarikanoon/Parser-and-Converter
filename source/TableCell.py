@@ -405,6 +405,29 @@ class TableCellArranger:
         row = match.group(1).replace('<td>', '<th>').replace('</td>', '</th>')
         return table_html[:match.start()] + '<thead>\n' + row + '\n</thead>\n<tbody>\n' + table_html[match.end():]
 
+    def drop_empty_columns(self, table):
+        filled = [i for i in range(table.shape[1])
+                  if not all(self._is_blank_cell(v) for v in table.iloc[:, i])]
+        if not filled or len(filled) == table.shape[1]:
+            return table
+        return table.iloc[:, filled].set_axis(range(len(filled)), axis=1)
+
+    def match_column_counts(self, table):
+        if self.pending_table is None:
+            return table
+        pending = self.pending_table[0]
+        if table.shape[1] > pending.shape[1]:
+            trimmed = self.drop_empty_columns(table)
+            if trimmed.shape[1] == pending.shape[1]:
+                return trimmed
+        elif table.shape[1] < pending.shape[1]:
+            trimmed = self.drop_empty_columns(pending)
+            if trimmed.shape[1] == table.shape[1]:
+                if self.has_header_row(pending):
+                    self.table_header_rows.add(tuple(str(v) for v in trimmed.iloc[0]))
+                self.pending_table[0] = trimmed
+        return table
+
     def _table_adjacency(self, bbox1, page1, bbox2, page2, page_height, table1_rows):
         adjacency = super()._table_adjacency(bbox1, page1, bbox2, page2, page_height, table1_rows)
         self.__dict__['table_cut_by_page'] = adjacency == 'cross_page'

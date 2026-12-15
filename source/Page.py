@@ -64,7 +64,7 @@ class Page:
                                 pdf_type=pdf_type, ocr_engine=ocr_engine,
                                 page_images=page_images)
         self.tabular_datas = TableExtraction(self.pdf_path,self.pg_num, pdf_type,
-                                            scanned_copy)
+                                            scanned_copy or pdf_type == 'docworkspace')
         self.borderless_tabular_datas = None
         self.side_notes_datas ={}
         self.is_multicolumn = False

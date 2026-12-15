@@ -1470,7 +1470,7 @@ class HTMLBaseBuilder(TableCellArranger, TableBuilder):
     def addTable(self, table):
         try:
             has_header = self.has_header_row(table)
-            table = self.flatten_table_cells(table)
+            table = self.drop_empty_columns(self.flatten_table_cells(table))
             table_html = (
                 table.replace('\n', '&#10;', regex=True)
                     .to_html(escape=False, index=False, header=False)
@@ -1707,13 +1707,14 @@ class HTMLBaseBuilder(TableCellArranger, TableBuilder):
                     table_width = tables_source.get_table_width(table_id)
                     table_bbox = tables_source.table_bbox.get(table_id) if label[0] == "table" else None
                     table_page = self.current_page_num if table_bbox is not None else None
+                    matched = self.match_column_counts(table_obj)
                     if self.pending_table is None:
                         self.pending_table = [table_obj, table_width]
                         self.pending_table_bbox = table_bbox
                         self.pending_table_page = table_page
-                    elif self.is_table_continuation(table_obj, table_width, table_bbox,
+                    elif self.is_table_continuation(matched, table_width, table_bbox,
                                                     table_page, page.pg_height):
-                        self.merge_tables(table_obj, table_width, table_bbox, table_page)
+                        self.merge_tables(matched, table_width, table_bbox, table_page)
                     else:
                         self.addTable(self.pending_table[0])
                         self.pending_table = [table_obj, table_width]

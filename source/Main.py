@@ -16,6 +16,7 @@ from .ParserTool import ParserTool, ChromeLensParserTool, TesseractParserTool
 from .Page import Page, SectionState
 from .HTMLBaseBuilder import HTMLBaseBuilder
 from .Judgment import JudgmentBuilder
+from .DocWorkspace import DocWorkspaceBuilder
 from .HTMLBuilder import HTMLBuilder, HTMLBuilderChromeLens, HtmlBuilderV2
 from .Acts import Acts
 from .SebiCirculars import SebiCirculars
@@ -2148,6 +2149,9 @@ class Main:
                                                 + tuple(INDIC_SENTENCE_END_CHARS) + tuple(INDIC_SEMICOLON_CHARS)
             return SebiCirculars(self.unique_images, self.all_footnote_text, sentence_completion_punctutation, pdf_type, docend_symbol)
 
+        elif pdf_type == 'docworkspace':
+            return DocWorkspaceBuilder(self.unique_images, self.all_footnote_text, pdf_type=pdf_type)
+
         elif pdf_type == 'judgments':
             sentence_completion_punctutation = ("'.",'".',".'", '."', "';", ";'", ';"','";') \
                 + tuple(INDIC_SENTENCE_END_CHARS) + tuple(INDIC_SEMICOLON_CHARS)
@@ -2315,6 +2319,13 @@ class Main:
             return gaps[mid]
         return (gaps[mid - 1] + gaps[mid]) / 2.0
 
+    def process_pages_docworkspace(self, pdf_type):
+        for page in self.all_pgs.values():
+            self.logger.info(f"Processing page num-{page.pg_num}")
+            page.all_tbs = dict.fromkeys(page.all_tbs, "pre")
+            page.sort_all_boxes()
+            page.print_all()
+
     def process_pages(self, pdf_type):
         for page in self.all_pgs.values():
             self.logger.info(f"Processing page num-{page.pg_num}")
@@ -2412,6 +2423,12 @@ class Main:
 
             # page.line_based_header_footer_detection()
 
+        if self.pdf_type == 'docworkspace':
+            self.finalize_unique_images()
+            if not self.unique_images:
+                self.remove_empty_manifest_dir(base_name_of_file, output_dir)
+            return
+
         if self.pdf_type == 'judgments':
             self.unwrap_table_document()
 
@@ -2491,6 +2508,7 @@ class Main:
         if self.pdf_type == 'judgments':
             self.flatten_pre_header_tables()
             self.flatten_leading_pre_header_tables()
+            self.fill_pre_header_gaps()
 
         if self.pdf_type == 'sebi':
             self.detect_sebi_front_matter(pages)
@@ -3463,14 +3481,41 @@ class Main:
             return "chromelens"
         return "tesseract"
 
-    def process_scanned_copy(self, pdf_type, base_name_of_file, start_page,
-                             end_page):
-        parser_engine = self.get_scanned_copy_parser_engine(pdf_type)
-        if parser_engine == "chromelens":
+    def read_with_chromelens(self, pdf_type, start_page, end_page):
+        try:
             pages = ChromeLensParserTool(self.pdf_path,
                                          detect_styles=pdf_type not in BLUEBELL_PDF_TYPES)\
                                 .build_xml(start_page, end_page)
-        else:
+        except Exception as e:
+            self.logger.error(f"Chrome Lens failed: {e}")
+            return None
+        if any(pg.find(".//text") is not None for pg in pages):
+            return self.read_empty_pages_with_tesseract(pages, pdf_type)
+        self.logger.error("Chrome Lens returned no text for the document")
+        return None
+
+    def read_empty_pages_with_tesseract(self, pages, pdf_type):
+        empty = [int(pg.attrib["id"]) for pg in pages if pg.find(".//text") is None]
+        if not empty:
+            return pages
+        self.logger.warning(f"Chrome Lens returned no text for pages {empty}, reading them with Tesseract")
+        try:
+            retried = TesseractParserTool(self.pdf_path, self.ocr_language,
+                                          detect_styles=pdf_type not in BLUEBELL_PDF_TYPES)\
+                                              .build_xml(page_numbers=empty)
+        except Exception as e:
+            self.logger.error(f"Tesseract could not read pages {empty}: {e}")
+            return pages
+        read = {pg.attrib["id"]: pg for pg in retried}
+        return [read.get(pg.attrib["id"], pg) for pg in pages]
+
+    def process_scanned_copy(self, pdf_type, base_name_of_file, start_page,
+                             end_page):
+        parser_engine = self.get_scanned_copy_parser_engine(pdf_type)
+        pages = None
+        if parser_engine == "chromelens":
+            pages = self.read_with_chromelens(pdf_type, start_page, end_page)
+        if pages is None:
             pages = TesseractParserTool(self.pdf_path, self.ocr_language,
                                         detect_styles=pdf_type not in BLUEBELL_PDF_TYPES)\
                                             .build_xml(start_page, end_page)
@@ -3487,6 +3532,8 @@ class Main:
             self.process_pages_sebi(pdf_type)
         elif pdf_type == 'judgments':
             self.process_pages_judgments(pdf_type)
+        elif pdf_type == 'docworkspace':
+            self.process_pages_docworkspace(pdf_type)
         else:
             self.process_pages(pdf_type)
         self.logger.info("Finished Processing of pages for: %s", self.pdf_path)
@@ -3572,6 +3619,8 @@ class Main:
                     self.process_pages_sebi(pdf_type)
                 elif pdf_type == 'judgments':
                     self.process_pages_judgments(pdf_type)
+                elif pdf_type == 'docworkspace':
+                    self.process_pages_docworkspace(pdf_type)
                 else:
                     self.process_pages(pdf_type)
                 self.logger.info("Finished Processing of pages for: %s", self.pdf_path)
@@ -4942,6 +4991,29 @@ class Main:
                     continue
                 self.flatten_table_into_pre_header(page_num, page_obj, table_id, tbs, "Sebi front matter")
 
+    def fill_pre_header_gaps(self):
+        placed = [
+            (page_num, tb.coords[1])
+            for page_num, page_obj in self.all_pgs.items()
+            for tb, label in page_obj.all_tbs.items()
+            if label == "pre_header" and hasattr(tb, "coords")
+        ]
+        if not placed:
+            return
+        last_page = max(page_num for page_num, bottom in placed)
+        last_bottom = min(bottom for page_num, bottom in placed if page_num == last_page)
+        for page_num, page_obj in self.all_pgs.items():
+            if page_num > last_page:
+                continue
+            for tb, label in page_obj.all_tbs.items():
+                if label is not None or not hasattr(tb, "coords") or not tb.extract_text_from_tb().strip():
+                    continue
+                if page_num == last_page and (tb.coords[1] + tb.coords[3]) / 2 <= last_bottom:
+                    continue
+                page_obj.all_tbs[tb] = "pre_header"
+                self.logger.info(f"Judgment pre header: unlabelled textbox on page {page_num} taken into the pre block: "
+                                 f"{tb.extract_text_from_tb().strip()[:60]}")
+
     def flatten_pre_header_tables(self):
         pre_tops = []
         for page_num, page_obj in self.all_pgs.items():
@@ -5313,7 +5385,7 @@ def get_arg_parser():
     parser.add_argument('-x','--keep-xml',dest="keep_xml",action = "store_true",\
                         required = False, default = False, help = "saves the intermediate xml in cache_xml folder")
     parser.add_argument('-t','--type', dest= 'pdf_type', action = 'store', \
-                        required = False, help= 'which helps to process and convert html type = (sebi | acts)' )
+                        required = False, help= 'which helps to process and convert html type = (sebi | acts | docworkspace)' )
     parser.add_argument('-lm', '--line-margin', dest='line_margin', action='store', \
                         required=False, default=None, help = 'if requires, set line margin threshold for pdf miner')
     parser.add_argument('-cm', '--char-margin', dest='char_margin', action='store', \

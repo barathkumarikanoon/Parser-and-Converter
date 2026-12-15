@@ -31,6 +31,8 @@ PRE_KEEP_SPAN_RE = re.compile(
     r'<span[^>]*class="(?:header-text|footer-text|table-header-text|table-footer-text)"')
 
 PRE_ZERO_WIDTH_CATEGORIES = ('Mn', 'Me', 'Cf')
+
+PRE_LINK_TAG_RE = re.compile(r'</?(?:sup|a)\b[^>]*>')
 PRE_MAX_LINE_BREAKS = 5
 PRE_LINE_GAP_COLUMNS = 1
 PRE_BLOCK_GAP_COLUMNS = 3
@@ -1149,6 +1151,12 @@ class TableBuilder:
     def line_cells_from_chars(self, tb, textline):
         chars = []
         pending_superscript = []
+        underlines = []
+        if self.track_text_styles and textline.attrib.get('bbox'):
+            try:
+                underlines = self.get_line_underlines(tuple(map(float, textline.attrib['bbox'].split(','))))
+            except ValueError:
+                underlines = []
         for text_el in textline.findall('.//text'):
             raw = text_el.text or ''
             if not raw:
@@ -1166,12 +1174,13 @@ class TableBuilder:
                 continue
             if pending_superscript:
                 marker = '{{^{{FOOTNOTE ' + ''.join(pending_superscript) + '}}}}'
-                chars.append((cx0, cx1, marker, False))
+                chars.append((cx0, cx1, marker, False, None))
                 pending_superscript = []
-            chars.append((cx0, cx1, raw, raw.isspace()))
+            style = self.get_char_style(text_el, underlines) if self.track_text_styles else None
+            chars.append((cx0, cx1, raw, raw.isspace(), style))
         if pending_superscript:
             marker = '{{^{{FOOTNOTE ' + ''.join(pending_superscript) + '}}}}'
-            chars.append((None, None, marker, False))
+            chars.append((None, None, marker, False, None))
 
         widths = [c[1] - c[0] for c in chars
                   if not c[3] and c[0] is not None and c[1] is not None and c[1] > c[0]
@@ -1183,11 +1192,13 @@ class TableBuilder:
         current = None
         prev_x1 = None
         saw_space = False
-        for cx0, cx1, raw, is_space in chars:
+        for cx0, cx1, raw, is_space, style in chars:
+            marks = [(' ' if ch == '\n' else ch, style) for ch in raw]
             if is_space:
                 saw_space = True
                 if current is not None:
                     current['text'] += raw
+                    current['marks'].extend(marks)
                     if cx0 is not None and cx1 is not None:
                         current['centres'].append((cx0 + cx1) / 2)
                 continue
@@ -1197,9 +1208,10 @@ class TableBuilder:
                     cells.append(current)
                 current = None
             if current is None:
-                current = {'x0': cx0, 'x1': cx1, 'text': raw, 'centres': []}
+                current = {'x0': cx0, 'x1': cx1, 'text': raw, 'centres': [], 'marks': marks}
             else:
                 current['text'] += raw
+                current['marks'].extend(marks)
                 if cx1 is not None:
                     current['x1'] = cx1
             if cx0 is not None and cx1 is not None:
@@ -1211,7 +1223,20 @@ class TableBuilder:
             cells.append(current)
         for cell in cells:
             cell['text'] = cell['text'].strip()
+            marks = cell.pop('marks')
+            if self.track_text_styles:
+                cell['pre_styled'] = self.styled_chars_to_html(self.trim_marks(marks))
         return cells, char_width
+
+    @staticmethod
+    def trim_marks(marks):
+        start = 0
+        end = len(marks)
+        while start < end and marks[start][0].isspace():
+            start += 1
+        while end > start and marks[end - 1][0].isspace():
+            end -= 1
+        return marks[start:end]
 
     def extract_textlines(self, tb):
         lines = []
@@ -1457,8 +1482,9 @@ class TableBuilder:
             padding = item['column'] - length
             if padding <= 0:
                 padding = 1 if line and not line.endswith(" ") else 0
-            line += " " * padding + text
-            length += padding + self.pre_visible_length(text)
+            styled = item.get('pre_styled')
+            line += " " * padding + (self.normalize_text(styled) if styled else text)
+            length += padding + self.pre_visible_length(PRE_LINK_TAG_RE.sub('', text))
         return line
 
     def pre_char_centres(self, piece):
