@@ -24,6 +24,8 @@ from .Amendment import Amendment
 from .Utils import *
 from .HeaderPatterns import HeaderPatternSpec
 from .UnmarkedFootnotes import detect_unmarked_footnotes
+from .TableFootnoteMarkers import drop_unsupported_table_markers
+from .RepeatedHeader import mark_repeated_pre_header
 from .FontMapper import DynamicFontMapper
 from .Manifest import IIIFManifest
 from .Figure import PageImages
@@ -2451,6 +2453,7 @@ class Main:
         seen_footnote = set()
         for page_num, page in self.all_pgs.items():
             protected_tbs = protected_tbs_by_page.get(page_num, set())
+            drop_unsupported_table_markers(page, protected_tbs)
             page.mark_standalone_footnote_markers(protected_tbs)
             if self.is_footnote_continuation:
                 previous_page_footnote_font_size, seen_footnote = (
@@ -2509,6 +2512,7 @@ class Main:
             self.flatten_pre_header_tables()
             self.flatten_leading_pre_header_tables()
             self.fill_pre_header_gaps()
+            mark_repeated_pre_header(self.all_pgs)
 
         if self.pdf_type == 'sebi':
             self.detect_sebi_front_matter(pages)
