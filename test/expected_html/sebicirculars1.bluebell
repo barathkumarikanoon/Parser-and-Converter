@@ -4545,12 +4545,15 @@ SCHEDULE SCHEDULE III - FEES TO BE PAID ALONG WITH DRAFT OFFER DOCUMENT/ {{^{{FO
 							Five crore rupees ( 5, 00, 00, 000/-) plus 0.025 per cent. of the portion of the issue size in excess of five thousand crore rupees ( 5000, 00, 00, 000/-).
 						TC
 							Two crore fifty lakh rupees ( 2, 50, 00, 000/-) plus 0.0125 per cent. of the portion of the issue size in excess of five thousand crore rupees ( 5000, 00, 00, 000/-).]
+				FOOTNOTE 569
+					Inserted by the Securities and Exchange Board of India (Payment of Fees) (Amendment) Regulations, 2019 w-e-f- 01.04.2019.
+				TABLE
 					TR
-						TC
+						TH
 							{{^{{FOOTNOTE 570}}}}[Size of the issue, including intended retention of oversubscription Less than or equal to ten crore rupees. More than ten crore rupees, but less than or equal to five thousand crore rupees.[Size of the issue, including intended retention of oversubscription
-						TC
+						TH
 							Amount / Rate of fees
-						TC
+						TH
 							Amount / Rate of fees for filing within one year after expiry of SEBI Observation letter
 					TR
 						TC
@@ -4566,12 +4569,13 @@ SCHEDULE SCHEDULE III - FEES TO BE PAID ALONG WITH DRAFT OFFER DOCUMENT/ {{^{{FO
 							0.05 per cent. of the issue size.
 						TC
 							0.025 per cent of the issue size.
+				TABLE
 					TR
-						TC
+						TH
 							More than five thousand crore rupees.
-						TC
+						TH
 							Two crore fifty lakh rupees (2, 50, 00, 000/-) plus 0.0125 per cent. of the portion of the issue size in excess of five thousand crore rupees (5000, 00, 00, 000/-).
-						TC
+						TH
 							One crore twenty five lakh rupees (1, 25, ,00, 000/-) plus
 							0.00625 per cent.
 							of the portion of the issue size in excess of five thousand crore rupees (5000, 00, 00, 000/-).]
@@ -4599,12 +4603,18 @@ SCHEDULE SCHEDULE III - FEES TO BE PAID ALONG WITH DRAFT OFFER DOCUMENT/ {{^{{FO
 							0.05 per cent. of the issue size.
 						TC
 
+				FOOTNOTE 571
+					Omitted by the the SEBI (Issue of Capital and Disclosure Requirements) (Amendment) Regulations, 2025, w.e.f 08.04.2025. Prior to the omission, the column read as under:
+					“ ”
+				FOOTNOTE 572
+					Inserted by the Securities and Exchange Board of India (Payment of Fees) (Amendment) Regulations, 2020 for the period from 01.06.2020 to 31.12.2020.
+				TABLE
 					TR
-						TC
+						TH
 							{{^{{FOOTNOTE 572}}}}[Size of the issue, [Size of the issue, including intended retention of oversubscription
-						TC
+						TH
 							Amount / Rate of fees
-						TC
+						TH
 							Amount / Rate of fees for filing within one year after expiry of SEBI Observation letter
 					TR
 						TC
@@ -4620,11 +4630,6 @@ SCHEDULE SCHEDULE III - FEES TO BE PAID ALONG WITH DRAFT OFFER DOCUMENT/ {{^{{FO
 							0.025 per cent. of the issue
 						TC
 							0.0125 per cent of the issue size.]
-				FOOTNOTE 571
-					Omitted by the the SEBI (Issue of Capital and Disclosure Requirements) (Amendment) Regulations, 2025, w.e.f 08.04.2025. Prior to the omission, the column read as under:
-					“ ”
-				FOOTNOTE 572
-					Inserted by the Securities and Exchange Board of India (Payment of Fees) (Amendment) Regulations, 2020 for the period from 01.06.2020 to 31.12.2020.
 				TABLE
 					TR
 						TH
@@ -6428,8 +6433,8 @@ SCHEDULE SCHEDULE VI - DISCLOSURES IN THE OFFER DOCUMENT, ABRIDGED
 						[•] times
 					TC
 						[•] times
-			Primary issuance price / Secondary transaction price, along with comparison
-			of Issuer Company's KPIs and financials ratios for the last three full financial years and stub period (if any) included in the offer document.
+		SEC (d)
+			Detailed explanation for offer price / cap price being [•] times of WACA of Primary issuance price / Secondary transaction price, along with comparison of Issuer Company's KPIs and financials ratios for the last three full financial years and stub period (if any) included in the offer document.
 		SEC (e)
 			Explanation for offer price / cap price being [•] times of WACA of Primary issuance  price  /  Secondary  transaction  price  in  view  of  the  external  factors which may have influenced the pricing of the issue, if any.
 		SEC (f)
@@ -6896,6 +6901,7 @@ SCHEDULE SCHEDULE VI - DISCLOSURES IN THE OFFER DOCUMENT, ABRIDGED
 
 					TC
 
+			\*These terms shall carry the meaning as per Schedule III of the Companies Act, 2013
 			(as amended).
 				PARA (II)
 					Requirements  in  case  Indian  GAAP  is  applicable  in  the  latest  period  presented  in
@@ -7102,6 +7108,7 @@ SCHEDULE SCHEDULE VI - DISCLOSURES IN THE OFFER DOCUMENT, ABRIDGED
 
 					TC
 
+			\*These  terms  shall  carry  the  meaning  as  per  Schedule  III  of  the  Companies  Act,
 			2013 (as amended).
 				PARA (III)
 					Financial Information of the Issuer in further public offers:
@@ -7229,6 +7236,7 @@ SCHEDULE SCHEDULE VI - DISCLOSURES IN THE OFFER DOCUMENT, ABRIDGED
 
 							TC
 
+					\*These terms shall carry the meaning as per Schedule III of the Companies Act,
 					2013 (as amended).
 		SEC (ix)
 			Management's  Discussion  and  Analysis  of  Financial  Position  and  Results  of Operations  as  reflected  in  the  restated  Indian  GAAP  CFS  shall  be  provided  in  other financial information.
@@ -8400,208 +8408,258 @@ SCHEDULE SCHEDULE VI - DISCLOSURES IN THE OFFER DOCUMENT, ABRIDGED
 		{{IMG media/Image797.png}}
 		{{IMG media/Image800.png}}
 		{{IMG media/Image801.png}}
-			TABLE
-				TR
-					TH
+	SUBPART - Standalone{{^{{FOOTNOTE 715}}}}
+		TABLE
+			TR
+				TH
 
-					TH
-						Latest Stub period
-					TH
-						FY 3 (Last audited financial year prior to issue opening)
-					TH
-						FY 2
-					TH
-						FY 1
-				TR
-					TC
-						Total income from operations (net)
-					TC
+				TH
+					Latest Stub period
+				TH
+					FY 3 (Last audited financial year prior to issue opening)
+				TH
+					FY 2
+				TH
+					FY 1
+			TR
+				TC
+					Total income from operations (net)
+				TC
 
-					TC
+				TC
 
-					TC
+				TC
 
-					TC
+				TC
 
-				TR
-					TC
-						Net Profit / (Loss) before tax and extraordinary items
-					TC
+			TR
+				TC
+					Net Profit / (Loss) before tax and extraordinary items
+				TC
 
-					TC
+				TC
 
-					TC
+				TC
 
-					TC
+				TC
 
-				TR
-					TC
-						Net Profit / (Loss) after tax and extraordinary items
-					TC
+			TR
+				TC
+					Net Profit / (Loss) after tax and extraordinary items
+				TC
 
-					TC
+				TC
 
-					TC
+				TC
 
-					TC
+				TC
 
-				TR
-					TC
-						Equity Share Capital
-					TC
+			TR
+				TC
+					Equity Share Capital
+				TC
 
-					TC
+				TC
 
-					TC
+				TC
 
-					TC
+				TC
 
-				TR
-					TC
-						Reserves and Surplus
-					TC
+			TR
+				TC
+					Reserves and Surplus
+				TC
 
-					TC
+				TC
 
-					TC
+				TC
 
-					TC
+				TC
 
-				TR
-					TC
-						Net worth
-					TC
+			TR
+				TC
+					Net worth
+				TC
 
-					TC
+				TC
 
-					TC
+				TC
 
-					TC
+				TC
 
-				TR
-					TC
-						Basic earnings per share (Rs.)
-					TC
+			TR
+				TC
+					Basic earnings per share (Rs.)
+				TC
 
-					TC
+				TC
 
-					TC
+				TC
 
-					TC
+				TC
 
-				TR
-					TC
-						Diluted earnings per share (Rs.)
-					TC
+			TR
+				TC
+					Diluted earnings per share (Rs.)
+				TC
 
-					TC
+				TC
 
-					TC
+				TC
 
-					TC
+				TC
 
-				TR
-					TC
-						Return on net worth (%)
-					TC
+			TR
+				TC
+					Return on net worth (%)
+				TC
 
-					TC
+				TC
 
-					TC
+				TC
 
-					TC
+				TC
 
-				TR
-					TC
-						Net asset value per share (Rs.) Net Profit/(Loss) before tax and extraordinary items
-					TC
+			TR
+				TC
+					Net asset value per share (Rs.)
+				TC
 
-					TC
+				TC
 
-					TC
+				TC
 
-					TC
+				TC
 
-				TR
-					TC
-						Net Profit / (Loss) after tax and extraordinary items
-					TC
+		FOOTNOTE 715
+			The columns for “FY4” and “FY5 (Last audited financial year prior to issue opening)” omitted and column for “FY3” substituted for “FY3 (Last audited financial year prior to issue opening)” by the Securities and Exchange Board of India (Issue of Capital and Disclosure Requirements) (Amendment) Regulations, 2022 w.e.f. 14.1.2022.
+	SUBPART - Consolidated{{^{{FOOTNOTE 716}}}}
+		TABLE
+			TR
+				TH
 
-					TC
+				TH
+					Latest Stub period
+				TH
+					FY 3 (Last audited financial year prior to issue opening)
+				TH
+					FY 2
+				TH
+					FY 1
+			TR
+				TC
+					Total income from operations (Net)
+				TC
 
-					TC
+				TC
 
-					TC
+				TC
 
-				TR
-					TC
-						Equity Share Capital
-					TC
+				TC
 
-					TC
+			TR
+				TC
+					Net Profit/(Loss) before tax and extraordinary items
+				TC
 
-					TC
+				TC
 
-					TC
+				TC
 
-				TR
-					TC
-						Reserves and Surplus
-					TC
+				TC
 
-					TC
+			TR
+				TC
+					Net Profit / (Loss) after tax and extraordinary items
+				TC
 
-					TC
+				TC
 
-					TC
+				TC
 
-				TR
-					TC
-						Net worth
-					TC
+				TC
 
-					TC
+			TR
+				TC
+					Equity Share Capital
+				TC
 
-					TC
+				TC
 
-					TC
+				TC
 
-				TR
-					TC
-						Basic earnings per share (Rs.)
-					TC
+				TC
 
-					TC
+			TR
+				TC
+					Reserves and Surplus
+				TC
 
-					TC
+				TC
 
-					TC
+				TC
 
-				TR
-					TC
-						Diluted earnings per share (Rs.) Return on net worth (%)
-					TC
+				TC
 
-					TC
+			TR
+				TC
+					Net worth
+				TC
 
-					TC
+				TC
 
-					TC
+				TC
 
-				TR
-					TC
-						Net asset value per share (Rs.)
-					TC
+				TC
 
-					TC
+			TR
+				TC
+					Basic earnings per share (Rs.)
+				TC
 
-					TC
+				TC
 
-					TC
+				TC
 
-		{{IMG media/Image806.png}}
-		{{IMG media/Image809.png}}
-		{{IMG media/Image810.png}}
+				TC
+
+			TR
+				TC
+					Diluted earnings per share (Rs.)
+				TC
+
+				TC
+
+				TC
+
+				TC
+
+		TABLE
+			TR
+				TH
+					Return on net worth (%)
+				TH
+
+				TH
+
+				TH
+
+				TH
+
+			TR
+				TC
+					Net asset value per share (Rs.)
+				TC
+
+				TC
+
+				TC
+
+				TC
+
+	{{IMG media/Image806.png}}
+	{{IMG media/Image809.png}}
+	{{IMG media/Image810.png}}
 	SUBPART - {{^{{FOOTNOTE 717}}}}[\*\*\*\*]
 SCHEDULE SCHEDULE VII - DISCLOSURES IN A PLACEMENT DOCUMENT
 	SUBPART - [See regulations175(2)]
@@ -9360,6 +9418,7 @@ SCHEDULE SCHEDULE VIII - DISCLOSURES IN OFFER DOCUMENT AND ABRIDGED
 
 				TC
 
+		Note: Information required for each class of shares
 			SUBSEC (3)
 				Terms of the Present Issue:
 				• Issue details, including issue size • Names of stock exchanges where IDRs are proposed to be listed • Designated stock exchange • Procedure • Indicative timeline
@@ -10851,6 +10910,25 @@ SCHEDULE SCHEDULE XI - FORMAT OF REPORT TO BE SUBMITTED BY THE MONITORING
 
 					TC
 
+			TABLE
+				TR
+					TH
+						\* Where the market value is not feasible, provide NAV/NRV/Book Value of the same ( iv) Delay in implementation of the object(s) \* In case of continuing object(s), please specify latest/revised estimate of the completion date.
+						7 55[5) Details of utilization of proceeds stated as General Corporate Purpose (GCP) amount in the offer document:]
+					TH
+
+					TH
+
+					TH
+
+					TH
+
+					TH
+
+					TH
+
+					TH
+
 				TR
 					TC
 
@@ -10864,6 +10942,8 @@ SCHEDULE SCHEDULE XI - FORMAT OF REPORT TO BE SUBMITTED BY THE MONITORING
 						Delay (no. of days/ months)
 					TC
 						Comments of the Board of Directors
+					TC
+
 					TC
 
 				TR
@@ -10881,22 +10961,28 @@ SCHEDULE SCHEDULE XI - FORMAT OF REPORT TO BE SUBMITTED BY THE MONITORING
 						Reason of delay
 					TC
 						Proposed course of action
-				TR
-					TC
-
-					TC
-
-					TC
-
-					TC
-
-					TC
-
-					TC
-
 					TC
 
 				TR
+					TC
+
+					TC
+
+					TC
+
+					TC
+
+					TC
+
+					TC
+
+					TC
+
+					TC
+
+				TR
+					TC
+
 					TC
 
 					TC
@@ -11493,6 +11579,7 @@ SCHEDULE SCHEDULE XIII - BOOK BUILDING PROCESS
 					No. of shares applied for
 				TC
 					500 crore equity shares
+		\* Where 50 per cent. of the issue size is required to be allotted to QIBs.
 	SUBPART - (2)  Details of QIB Bids
 		TABLE
 			TR
@@ -11579,6 +11666,7 @@ SCHEDULE SCHEDULE XIII - BOOK BUILDING PROCESS
 					TOTAL
 				TC
 					500
+		A1-A5 : QIB bidders other than Mutual Funds
 		MF1-MF5: QIB bidders which are Mutual Funds
 	SUBPART - (3)  Details of Allotment to QIB Bidders/Applicants
 	SUBPART - (No. of equity shares in crores)
@@ -11715,6 +11803,7 @@ SCHEDULE SCHEDULE XIII - BOOK BUILDING PROCESS
 					38.00
 				TC
 					40.00
+		Notes:
 		SEC (1)
 			The illustration presumes compliance with the provisions of these regulations pertaining to minimum allotment.
 		SEC (2)
@@ -13233,17 +13322,16 @@ SCHEDULE SCHEDULE XIV - ILLUSTRATION EXPLAINING THE PROCEDURE OF
 						Total no. of shares applied for at each lot
 					TH
 						No. of investors who shall receive lots according to minimum application size (to be selected by a lottery)
-			TABLE
 				TR
-					TH
+					TC
 						A
-					TH
+					TC
 						B
-					TH
+					TC
 						C
-					TH
+					TC
 						D= (B\*C)
-					TH
+					TC
 						E
 				TR
 					TC
@@ -13322,6 +13410,7 @@ SCHEDULE SCHEDULE XIV - ILLUSTRATION EXPLAINING THE PROCEDURE OF
 						5, 58, 00, 000
 					TC
 						200
+			]
 SCHEDULE SCHEDULE XV - FORMAT OF REPORT FOR GREEN SHOE OPTION
 	SUBPART - [See regulation 57(10), 153(10) and 279(10)]
 		SEC (1)

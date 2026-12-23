@@ -564,6 +564,9 @@ ATTACHMENT FORM A{{^{{FOOTNOTE 13}}}}
 					5
 				TC
 					6
+		SEC 1
+			SUBSEC 2
+				3  4  5  6 Note: "Securities" shall have the meaning as defined under regulation 2(1)(i) of SEBI (Prohibition of Insider Trading) Regulations, 2015.
 	SUBPART - Details of Open Interest (OI) in derivatives on the securities of the company held on appointment of KMP or
 	SUBPART - Director or upon becoming a Promoter or member of the promoter group of a listed company and immediate
 	SUBPART - relatives of such persons and by other such persons as mentioned in Regulation 6(2).
@@ -607,6 +610,7 @@ ATTACHMENT FORM A{{^{{FOOTNOTE 13}}}}
 					11
 				TC
 					12
+		Note: In case of Options, notional value shall be calculated based on premium plus strike price of options
 		Name & Signature: Designation: Date: Place:
 ATTACHMENT FORM B {{^{{FOOTNOTE 14}}}}
 	SUBPART - SEBI (Prohibition of Insider Trading) Regulations, 2015
@@ -715,6 +719,7 @@ ATTACHMENT FORM B {{^{{FOOTNOTE 14}}}}
 					14
 				TC
 					15
+		Note: (i) "Securities" shall have the meaning as defined under regulation 2(1)(i) of SEBI (Prohibition of Insider Trading) Regulations, 2015.
 		SEC (ii)
 			Value of transaction excludes taxes/brokerage/any other charges
 	SUBPART - Details  of  trading  in  derivatives  on  the  securities  of  the  company  by  Promoter,  member  of  the  promoter  group,
@@ -956,6 +961,7 @@ ATTACHMENT FORM C (Indicative format){{^{{FOOTNOTE 15}}}}
 					21
 				TC
 					22
+		Note: In case of Options, notional value shall be calculated based on premium plus strike price of options.
 		Name:
 		Signature:
 		Place:

@@ -46,16 +46,17 @@ ANNEXURE Annexure
 				Type of Intermediary
 			TH
 				SEBI Registration Number (if any)
+	TABLE
 		TR
-			TC
+			TH
 				PAN
-			TC
+			TH
 				Amount (in `)
-			TC
+			TH
 				Purpose of Payment (including the period for which payment was made e.g. quarterly, annually)
-			TC
+			TH
 				Bank name and Account number from which payment is remitted
-			TC
+			TH
 				UTR No.
 	SUBPART - 1.3  Grant of Prior approval for change in control to Credit Rating Agencies{{^{{FOOTNOTE 3}}}}
 		FOOTNOTE 3
@@ -1133,6 +1134,7 @@ ANNEXURE Annexure II–Movement\* of Each Credit Rating
 
 			TC
 
+	\*Will cover only rating changes. Reaffirmations shall be excluded
 ANNEXURE Annexure III - Movement of each credit rating from investment grade to non-
 	SUBPART - investment grade and vice versa
 		TABLE
@@ -2119,6 +2121,7 @@ ANNEXURE ANNEXURE VIII
 
 				TC
 
+		\*\* Any subsequent revision of the rating in the same year shall also be disclosed
 		SEC 3.4
 			Rating Criteria, Rating Process and their Disclosure{{^{{FOOTNOTE 31}}}}
 			FOOTNOTE 31
@@ -2167,6 +2170,8 @@ ANNEXURE ANNEXURE VIII
 					Credit Rating with name of Credit Rating Agency and Date of Credit Rating:
 					SUBPARA i.
 						Current  rating  (if  rated  by  multiple  Credit  Rating  Agencies,  include  all such ratings):
+					SUBPARA ii.
+						
 						TABLE
 							TR
 								TH
