@@ -3,6 +3,8 @@ import re
 import math
 import numpy as np
 import html as html_lib
+import unicodedata
+from bisect import bisect_left
 from difflib import SequenceMatcher
 import logging
 
@@ -27,6 +29,14 @@ STYLE_SEAM_CLOSE_RE = re.compile(r'((?:</[biu]>)+)$')
 STYLE_SEAM_OPEN_RE = re.compile(r'^(\s*)((?:<[biu]>)+)')
 PRE_KEEP_SPAN_RE = re.compile(
     r'<span[^>]*class="(?:header-text|footer-text|table-header-text|table-footer-text)"')
+
+PRE_ZERO_WIDTH_CATEGORIES = ('Mn', 'Me', 'Cf')
+
+PRE_LINK_TAG_RE = re.compile(r'</?(?:sup|a)\b[^>]*>')
+PRE_MAX_LINE_BREAKS = 5
+PRE_LINE_GAP_COLUMNS = 1
+PRE_BLOCK_GAP_COLUMNS = 3
+PRE_RULER_SKIP_LABELS = ('figure', 'side notes')
 
 PRE_GRID_COLUMN_GAP_FACTOR = 2.0
 PRE_GRID_ALIGN_FACTOR = 0.5
@@ -1141,6 +1151,12 @@ class TableBuilder:
     def line_cells_from_chars(self, tb, textline):
         chars = []
         pending_superscript = []
+        underlines = []
+        if self.track_text_styles and textline.attrib.get('bbox'):
+            try:
+                underlines = self.get_line_underlines(tuple(map(float, textline.attrib['bbox'].split(','))))
+            except ValueError:
+                underlines = []
         for text_el in textline.findall('.//text'):
             raw = text_el.text or ''
             if not raw:
@@ -1158,12 +1174,13 @@ class TableBuilder:
                 continue
             if pending_superscript:
                 marker = '{{^{{FOOTNOTE ' + ''.join(pending_superscript) + '}}}}'
-                chars.append((cx0, cx1, marker, False))
+                chars.append((cx0, cx1, marker, False, None))
                 pending_superscript = []
-            chars.append((cx0, cx1, raw, raw.isspace()))
+            style = self.get_char_style(text_el, underlines) if self.track_text_styles else None
+            chars.append((cx0, cx1, raw, raw.isspace(), style))
         if pending_superscript:
             marker = '{{^{{FOOTNOTE ' + ''.join(pending_superscript) + '}}}}'
-            chars.append((None, None, marker, False))
+            chars.append((None, None, marker, False, None))
 
         widths = [c[1] - c[0] for c in chars
                   if not c[3] and c[0] is not None and c[1] is not None and c[1] > c[0]
@@ -1175,11 +1192,15 @@ class TableBuilder:
         current = None
         prev_x1 = None
         saw_space = False
-        for cx0, cx1, raw, is_space in chars:
+        for cx0, cx1, raw, is_space, style in chars:
+            marks = [(' ' if ch == '\n' else ch, style) for ch in raw]
             if is_space:
                 saw_space = True
                 if current is not None:
                     current['text'] += raw
+                    current['marks'].extend(marks)
+                    if cx0 is not None and cx1 is not None:
+                        current['centres'].append((cx0 + cx1) / 2)
                 continue
             if (current is not None and prev_x1 is not None and cx0 is not None and saw_space
                     and cx0 - prev_x1 > threshold and not COMBINING_MARK_START_RE.match(raw)):
@@ -1187,11 +1208,14 @@ class TableBuilder:
                     cells.append(current)
                 current = None
             if current is None:
-                current = {'x0': cx0, 'x1': cx1, 'text': raw}
+                current = {'x0': cx0, 'x1': cx1, 'text': raw, 'centres': [], 'marks': marks}
             else:
                 current['text'] += raw
+                current['marks'].extend(marks)
                 if cx1 is not None:
                     current['x1'] = cx1
+            if cx0 is not None and cx1 is not None:
+                current['centres'].extend([(cx0 + cx1) / 2] * self.pre_visible_length(raw))
             if cx1 is not None:
                 prev_x1 = cx1
             saw_space = False
@@ -1199,7 +1223,20 @@ class TableBuilder:
             cells.append(current)
         for cell in cells:
             cell['text'] = cell['text'].strip()
+            marks = cell.pop('marks')
+            if self.track_text_styles:
+                cell['pre_styled'] = self.styled_chars_to_html(self.trim_marks(marks))
         return cells, char_width
+
+    @staticmethod
+    def trim_marks(marks):
+        start = 0
+        end = len(marks)
+        while start < end and marks[start][0].isspace():
+            start += 1
+        while end > start and marks[end - 1][0].isspace():
+            end -= 1
+        return marks[start:end]
 
     def extract_textlines(self, tb):
         lines = []
@@ -1417,19 +1454,118 @@ class TableBuilder:
             row.sort(key=lambda it: it['x0'])
         return rows
 
-    def build_row_text(self, row, base_x0, char_width):
+    # def build_row_text(self, row, base_x0, char_width):
+    #     line = ""
+    #     for item in row:
+    #         text = self.normalize_text(item['text'])
+    #         if not text.strip():
+    #             continue
+    #         target_col = max(0, round((item['x0'] - base_x0) / char_width))
+    #         if target_col > len(line):
+    #             line += " " * (target_col - len(line))
+    #         elif line and not line.endswith(" "):
+    #             line += " "
+    #         line += text
+    #     return line
+
+    def pre_visible_length(self, text):
+        visible = TABLE_FOOTNOTE_MARKER_RE.sub(r'\1', text)
+        return sum(1 for ch in visible if unicodedata.category(ch) not in PRE_ZERO_WIDTH_CATEGORIES)
+
+    def build_row_text(self, row):
         line = ""
+        length = 0
         for item in row:
             text = self.normalize_text(item['text'])
             if not text.strip():
                 continue
-            target_col = max(0, round((item['x0'] - base_x0) / char_width))
-            if target_col > len(line):
-                line += " " * (target_col - len(line))
-            elif line and not line.endswith(" "):
-                line += " "
-            line += text
+            padding = item['column'] - length
+            if padding <= 0:
+                padding = 1 if line and not line.endswith(" ") else 0
+            styled = item.get('pre_styled')
+            line += " " * padding + (self.normalize_text(styled) if styled else text)
+            length += padding + self.pre_visible_length(PRE_LINK_TAG_RE.sub('', text))
         return line
+
+    def pre_char_centres(self, piece):
+        centres = piece.get('centres')
+        if centres:
+            return sorted(centres)
+        length = self.pre_visible_length(piece['text']) or 1
+        step = max(piece['x1'] - piece['x0'], 0.0) / length
+        return [piece['x0'] + (index + 0.5) * step for index in range(length)]
+
+    def assign_pre_columns(self, pieces):
+        placed = []
+        for piece in sorted(pieces, key=lambda it: it['x0']):
+            column = 0
+            for x0, x1, other_column, length, centres, block in placed:
+                if x0 >= piece['x0']:
+                    continue
+                if piece['x0'] >= x1:
+                    gap = PRE_LINE_GAP_COLUMNS if block == piece.get('block') else PRE_BLOCK_GAP_COLUMNS
+                    reach = other_column + length + gap
+                else:
+                    reach = other_column + bisect_left(centres, piece['x0'])
+                column = max(column, reach)
+            piece['column'] = column
+            placed.append((piece['x0'], piece['x1'], column, self.pre_visible_length(piece['text']),
+                           self.pre_char_centres(piece), piece.get('block')))
+
+    def register_pre_page(self, page):
+        self.__dict__.setdefault('_pre_pages', {})[int(page.pg_num)] = page
+        self.__dict__.setdefault('_pre_columns', {}).pop(int(page.pg_num), None)
+
+    def pre_piece_key(self, piece):
+        return piece['x0'], piece['y0'], piece['x1']
+
+    def pre_page_pieces(self, page):
+        pieces = []
+        for block, (tb, label) in enumerate(page.all_tbs.items()):
+            if label in PRE_RULER_SKIP_LABELS:
+                continue
+            for textline in tb.tbox.findall('.//textline'):
+                try:
+                    x0, y0, x1, y1 = map(float, textline.attrib.get('bbox', '').split(','))
+                except ValueError:
+                    continue
+                for cell in self.line_cells_from_chars(tb, textline)[0]:
+                    cell['y0'] = y0
+                    cell['y1'] = y1
+                    cell['block'] = block
+                    if cell['x0'] is None:
+                        cell['x0'] = x0
+                    if cell['x1'] is None:
+                        cell['x1'] = x1
+                    pieces.append(cell)
+        return pieces
+
+    def pre_page_columns(self, page_num):
+        cache = self.__dict__.setdefault('_pre_columns', {})
+        if page_num not in cache:
+            page = self.__dict__.get('_pre_pages', {}).get(page_num)
+            pieces = self.pre_page_pieces(page) if page is not None else []
+            self.assign_pre_columns(pieces)
+            cache[page_num] = {self.pre_piece_key(item): item['column'] for item in pieces}
+        return cache[page_num]
+
+    def place_pre_pieces(self, pieces):
+        pages = {}
+        for piece in pieces:
+            pages.setdefault(piece.get('page_num'), []).append(piece)
+        for page_num, page_pieces in pages.items():
+            columns = self.pre_page_columns(page_num)
+            if all(self.pre_piece_key(item) in columns for item in page_pieces):
+                for item in page_pieces:
+                    item['column'] = columns[self.pre_piece_key(item)]
+            else:
+                self.assign_pre_columns(page_pieces)
+
+    def pre_blank_lines(self, above, below):
+        if above.get('page_num') != below.get('page_num'):
+            return 0
+        height = max(above['y1'] - above['y0'], 1.0)
+        return min(max(int((above['y0'] - below['y0']) / height), 1), PRE_MAX_LINE_BREAKS) - 1
 
     def pre_line_cells(self, item):
         cells = item.get('cells')
@@ -1439,6 +1575,50 @@ class TableBuilder:
                 return cells
             return [dict(cell, page_num=page_num) for cell in cells]
         return [item]
+
+    # def render_pre_block(self, lines):
+    #     ordered = []
+    #     current_chunk = []
+    #     for item in lines:
+    #         if 'raw' in item:
+    #             if current_chunk:
+    #                 ordered.append(('text', self._dedupe_overlapping_lines(current_chunk)))
+    #                 current_chunk = []
+    #             ordered.append(('raw', item))
+    #             continue
+    #         current_chunk.append(item)
+    #     if current_chunk:
+    #         ordered.append(('text', self._dedupe_overlapping_lines(current_chunk)))
+    #
+    #     all_text_items = [cell for kind, chunk in ordered if kind == 'text'
+    #                       for item in chunk for cell in self.pre_line_cells(item)]
+    #     if not all_text_items:
+    #         return
+    #
+    #     base_x0 = min(item['x0'] for item in all_text_items)
+    #     total_width = sum(max(item['x1'] - item['x0'], 0.0) for item in all_text_items)
+    #     total_chars = sum(len(item['text']) for item in all_text_items) or 1
+    #     char_width = total_width / total_chars or 1.0
+    #
+    #     body_lines = []
+    #     for kind, chunk in ordered:
+    #         if kind == 'raw':
+    #             raw = chunk['raw']
+    #             if not PRE_KEEP_SPAN_RE.search(raw):
+    #                 raw = re.sub(r'</?span[^>]*>', '', raw)
+    #             if raw.strip():
+    #                 body_lines.append(raw)
+    #             continue
+    #         chunk_cells = [cell for item in chunk for cell in self.pre_line_cells(item)]
+    #         for row in self.cluster_rows_by_position(chunk_cells):
+    #             line = self.build_row_text(row, base_x0, char_width)
+    #             if line.strip():
+    #                 body_lines.append(line)
+    #
+    #     if not body_lines:
+    #         return
+    #
+    #     self.builder += '<pre>\n' + '\n'.join(body_lines) + '\n</pre>\n'
 
     def render_pre_block(self, lines):
         ordered = []
@@ -1454,15 +1634,13 @@ class TableBuilder:
         if current_chunk:
             ordered.append(('text', self._dedupe_overlapping_lines(current_chunk)))
 
-        all_text_items = [cell for kind, chunk in ordered if kind == 'text'
-                          for item in chunk for cell in self.pre_line_cells(item)]
-        if not all_text_items:
+        ordered = [(kind, [cell for item in chunk for cell in self.pre_line_cells(item)]
+                    if kind == 'text' else chunk) for kind, chunk in ordered]
+        pieces = [cell for kind, chunk in ordered if kind == 'text' for cell in chunk]
+        if not pieces:
             return
 
-        base_x0 = min(item['x0'] for item in all_text_items)
-        total_width = sum(max(item['x1'] - item['x0'], 0.0) for item in all_text_items)
-        total_chars = sum(len(item['text']) for item in all_text_items) or 1
-        char_width = total_width / total_chars or 1.0
+        self.place_pre_pieces(pieces)
 
         body_lines = []
         for kind, chunk in ordered:
@@ -1473,11 +1651,15 @@ class TableBuilder:
                 if raw.strip():
                     body_lines.append(raw)
                 continue
-            chunk_cells = [cell for item in chunk for cell in self.pre_line_cells(item)]
-            for row in self.cluster_rows_by_position(chunk_cells):
-                line = self.build_row_text(row, base_x0, char_width)
-                if line.strip():
-                    body_lines.append(line)
+            above = None
+            for row in self.cluster_rows_by_position(chunk):
+                line = self.build_row_text(row)
+                if not line.strip():
+                    continue
+                if above is not None:
+                    body_lines.extend([''] * self.pre_blank_lines(above, row[0]))
+                body_lines.append(line)
+                above = row[0]
 
         if not body_lines:
             return

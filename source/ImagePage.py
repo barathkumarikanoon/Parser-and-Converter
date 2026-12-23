@@ -3,8 +3,7 @@ TEXT_INSIDE_RATIO = 0.5
 EDGE_ZONE_RATIO = 0.15
 BLOCK_GAP_HEIGHTS = 2.0
 MIN_BODY_LINES = 3
-RATIO_SPREAD_TOLERANCE = 0.1
-STRIP_PAGE_SHARE = 0.95
+SCANNED_PAGE_SHARE = 0.8
 
 OVERLAY = "overlay"
 STRIPS = "strips"
@@ -63,19 +62,34 @@ def classify_image_page(page_box, image_box, lines):
     return OVERLAY
 
 
-def image_text_page(page_box, image_boxes, lines):
-    if not image_boxes:
-        return None, 0.0
-    image_box = max(image_boxes, key=box_area)
-    page_area = box_area(page_box)
-    ratio = box_area(image_box) / page_area if page_area > 0 else 0.0
-    return classify_image_page(page_box, image_box, lines), ratio
+def covered_height(page_box, image_boxes):
+    covered = 0.0
+    reach = page_box[1]
+    for box in sorted(image_boxes, key=lambda box: box[1]):
+        low = max(box[1], reach)
+        high = min(box[3], page_box[3])
+        if high > low:
+            covered += high - low
+            reach = high
+    return covered
 
 
-def strips_share_is_uniform(page_results):
-    if not page_results:
-        return False
-    strip_ratios = [ratio for kind, ratio in page_results if kind == STRIPS]
-    if len(strip_ratios) / len(page_results) < STRIP_PAGE_SHARE:
-        return False
-    return max(strip_ratios) - min(strip_ratios) <= RATIO_SPREAD_TOLERANCE
+def text_lines_on_images(page_box, image_boxes, lines):
+    zone = EDGE_ZONE_RATIO * (page_box[3] - page_box[1])
+    count = 0
+    for x0, y0, x1, y1, chars in lines:
+        x, y = (x0 + x1) / 2, (y0 + y1) / 2
+        if (chars and page_box[1] + zone < y < page_box[3] - zone
+                and any(box[0] <= x <= box[2] and box[1] <= y <= box[3] for box in image_boxes)):
+            count += 1
+    return count
+
+
+def is_image_page(page_box, image_boxes, lines):
+    page_height = page_box[3] - page_box[1]
+    return (covered_height(page_box, image_boxes) >= IMAGE_BODY_RATIO * page_height
+            and text_lines_on_images(page_box, image_boxes, lines) < MIN_BODY_LINES)
+
+
+def most_pages_are_images(results):
+    return bool(results) and sum(results) >= SCANNED_PAGE_SHARE * len(results)

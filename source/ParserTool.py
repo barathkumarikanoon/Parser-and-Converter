@@ -19,7 +19,7 @@ from statistics import median
 import pytesseract
 
 from .ScanStyle import ScanStyleDetector
-from .ImagePage import image_text_page, strips_share_is_uniform
+from .ImagePage import is_image_page, most_pages_are_images
 from .Deskew import rotate_image, straighten_pixmap
 
 TESSERACT_LANG_MAP = {
@@ -226,12 +226,12 @@ class ParserTool:
                     continue
                 count = sum(len(t.text.strip()) for t in textline.findall('.//text') if t.text)
                 lines.append(box + (count,))
-            results.append(image_text_page(page_box, image_boxes, lines))
+            results.append(is_image_page(page_box, image_boxes, lines))
 
-        scanned = strips_share_is_uniform(results)
+        scanned = most_pages_are_images(results)
         if scanned:
             self.logger.info(
-                "Every page is a text strip around one large image: "
+                "Almost every page is covered by images: "
                 "the body is read as a scanned copy"
             )
         return scanned
@@ -960,6 +960,7 @@ class ChromeLensParserTool:
 class TesseractParserTool:
 
     GAP_EPSILON = 0.5
+    SMOOTHING_SIGMA = 1.0
 
     def __init__(self, pdf_path, ocr_language="en", detect_styles=False, workers=5):
         self.logger = logging.getLogger(__name__)
@@ -970,7 +971,7 @@ class TesseractParserTool:
         self.xml = []
         self.total_pages = 0
 
-    def build_xml(self, start_page=None, end_page=None):
+    def build_xml(self, start_page=None, end_page=None, page_numbers=None):
 
         self.xml.clear()
 
@@ -988,43 +989,39 @@ class TesseractParserTool:
             start_page = max(1, start_page)
             end_page = min(self.total_pages, end_page)
 
-            omp_was_unset = self.workers > 1 and "OMP_THREAD_LIMIT" not in os.environ
+            if page_numbers is None:
+                page_numbers = range(start_page, end_page + 1)
 
-            if omp_was_unset:
-                os.environ["OMP_THREAD_LIMIT"] = "1"
+            if self.workers > 1:
+                os.environ.setdefault("OMP_THREAD_LIMIT", "1")
 
-            try:
-                with ThreadPoolExecutor(max_workers=self.workers) as executor:
+            with ThreadPoolExecutor(max_workers=self.workers) as executor:
 
-                    pending = deque()
+                pending = deque()
 
-                    try:
-                        for page_num in range(start_page, end_page + 1):
+                try:
+                    for page_num in page_numbers:
 
-                            page = doc[page_num - 1]
+                        page = doc[page_num - 1]
 
-                            pix = page.get_pixmap(dpi=300, alpha=False)
+                        pix = page.get_pixmap(dpi=300, alpha=False)
 
-                            future = executor.submit(self._ocr_pixmap, pix, page_num)
+                        future = executor.submit(self._ocr_pixmap, pix, page_num)
 
-                            pending.append(
-                                (page_num, page.rect.width, page.rect.height, future)
-                            )
+                        pending.append(
+                            (page_num, page.rect.width, page.rect.height, future)
+                        )
 
-                            if len(pending) >= self.workers * 2:
-                                self._collect_page(pending.popleft())
-
-                        while pending:
+                        if len(pending) >= self.workers * 2:
                             self._collect_page(pending.popleft())
 
-                    except BaseException:
-                        for _, _, _, future in pending:
-                            future.cancel()
-                        raise
+                    while pending:
+                        self._collect_page(pending.popleft())
 
-            finally:
-                if omp_was_unset:
-                    os.environ.pop("OMP_THREAD_LIMIT", None)
+                except BaseException:
+                    for _, _, _, future in pending:
+                        future.cancel()
+                    raise
 
             return self.xml
 
@@ -1064,6 +1061,8 @@ class TesseractParserTool:
             buf = io.BytesIO()
             Image.fromarray(straightened).save(buf, format="PNG")
             png_bytes = buf.getvalue()
+
+        png_bytes = self._smooth_if_broken(png_bytes, page_number)
 
         words = self._words_from_png_bytes(png_bytes, scale, page_number)
 
@@ -1165,6 +1164,23 @@ class TesseractParserTool:
             })
 
         return words
+
+    def _smooth_if_broken(self, png_bytes, page_number):
+        gray = np.array(Image.open(io.BytesIO(png_bytes)).convert("L"))
+        if not self._has_broken_strokes(gray):
+            return png_bytes
+        self.logger.debug(f"Page {page_number}: letters are broken into dots, smoothing before OCR")
+        buf = io.BytesIO()
+        Image.fromarray(cv2.GaussianBlur(gray, (0, 0), self.SMOOTHING_SIGMA)).save(buf, format="PNG")
+        return buf.getvalue()
+
+    @staticmethod
+    def _has_broken_strokes(gray):
+        ink = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)[1]
+        pieces = cv2.connectedComponents(ink)[0] - 1
+        closed = cv2.morphologyEx(ink, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
+        joined = cv2.connectedComponents(closed)[0] - 1
+        return pieces - joined > joined
 
     @staticmethod
     def _binarize(image, threshold=150):

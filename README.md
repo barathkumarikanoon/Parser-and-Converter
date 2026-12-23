@@ -10,11 +10,14 @@ It extracts text and layout information from PDFs, classifies content into heade
 - Cross-page header/footer detection
 - Multi-column page layout detection and reading-order reconstruction
 - Document-type-specific processing for `acts`, `sebi`/`sebi_circulars`, and `egazette`
+- `docworkspace` type: the whole document as one layout-preserving `<pre>`
 - Amendment detection and structuring
 - Table extraction — bordered tables via `camelot-py`, plus borderless-table detection with cross-page continuation (`-te/--table-extract`)
 - OCR-based extraction: Chrome-Lens or Tesseract for scanned copies, Tesseract or PaddleOCR for figure-text, covering English plus 15 Indian regional languages
 - IIIF Presentation API 3.0 manifest generation for `egazette`/`sebi` image documents
 - XML caching of intermediate pdfminer output for faster iteration
+- Aligned text (`<pre>`) spaced the way `pdftotext -layout` does it
+- Automatic OCR for PDFs whose pages are images with only headers/footers as text
 
 ## Requirements
 
@@ -52,7 +55,7 @@ python -m source.Main -i test/test_pdfs/act1.pdf -o output/ -t acts
 | `-o, --output-directory` | Output directory for the generated HTML (required) |
 | `-fp, --start-page` | Start page number |
 | `-lp, --end-page` | End page number |
-| `-t, --type` | Document type: `acts`, `sebi`, `sebi_circulars`, or `egazette` |
+| `-t, --type` | Document type: `acts`, `sebi`, `sebi_circulars`, `egazette`, `judgments`, or `docworkspace` |
 | `-s, --sidenotes` | PDF has sidenotes or inline titles for acts, amendments |
 | `-a, --amendments` | PDF contains amendments |
 | `-de, --doc-end` | PDF has a document-end symbol (`---`) |
@@ -60,7 +63,7 @@ python -m source.Main -i test/test_pdfs/act1.pdf -o output/ -t acts
 | `-sc, --scanned-copy` | PDF is a scanned copy (routes through OCR page-text parsing — see `-op`) |
 | `-ftx, --figure-text` | Enable OCR-based per-image figure-text extraction; images without confident text are dropped. Always on for `acts`/`sebi_circulars` |
 | `-oe, --ocr-engine-image-text` | OCR engine for figure-text extraction (`-ftx`): `tesseract` (default) or `paddleocr` |
-| `-op, --ocr-engine-pdf-parser` | OCR engine for the scanned-copy page-text path: `chromelens` or `tesseract`. Defaults to `chromelens` for `egazette`/`acts`/`sebi_circulars`, `tesseract` otherwise |
+| `-op, --ocr-engine-pdf-parser` | OCR engine for the scanned-copy page-text path: `chromelens` or `tesseract`. Defaults to `chromelens` for `egazette`/`acts`/`sebi_circulars`, `tesseract` otherwise. If `chromelens` fails or returns no text for the whole document, the document is read with `tesseract` (in the `-ol` language). If only some pages come back empty, just those pages are read with `tesseract` |
 | `-ol, --ocr-language` | OCR language code (default `eng`): `eng`, `asm`, `ben`, `guj`, `hin`, `kan`, `mal`, `mar`, `nep`, `ori`, `pan`, `san`, `snd`, `tam`, `tel`, `urd`, or `+`-joined for multi-language tesseract OCR (e.g. `hin+eng`). PaddleOCR supports only a 7-language subset and degrades gracefully otherwise |
 | `-te, --table-extract` | Enable borderless-table extraction |
 | `-mip, --min-img-pixels` | Minimum pixel area threshold for image filtering |
@@ -81,6 +84,44 @@ python -m source.Main -i test/test_pdfs/act1.pdf -o output/ -t acts
 | `-g, --logfile` | Log file path |
 | `-x, --keep-xml` | Keep intermediate XML in `cache_xml/` instead of deleting it |
 
+## Spacing in `<pre>` blocks
+
+Spaces inside `<pre>` blocks follow the column rule of `pdftotext -layout`; `pdftotext` itself is not needed.
+
+- Columns are measured per page, starting from the leftmost text of that page.
+- Text on the same line is placed by what is to its left, so columns stay aligned; vertical gaps become blank lines.
+- Spaces are added only before and between text, never after it.
+- Bold, italic and underline are kept as `<b>`, `<i>` and `<u>`; the tags do not affect column positions.
+
+The result is close to `pdftotext -layout` but not always identical.
+
+## `docworkspace` type
+
+```bash
+python -m source.Main -i <input_pdf> -o <output_directory> -t docworkspace
+```
+
+The whole document is written as a single `<pre>`, with every textbox inside it.
+
+- No header, footer, footnote, table, table header/footer, contents, title or multi-column detection. Page numbers and running headers appear as ordinary text.
+- Columns and table cells keep their positions using spaces.
+- Images stay as `<img>` inside the `<pre>`. Watermark text is written as a hidden span before it.
+- Bold, italic and underline are kept.
+- Scanned copies go through the same steps and use Tesseract unless `-op chromelens` is given. OCR output has no images, and any watermark words that OCR reads appear as text.
+
+## Scanned-copy detection
+
+A PDF is read with OCR, without `-sc`, when fewer than 95% of its pages have any text. It is also read with OCR when at least 80% of its pages pass both checks:
+
+1. The images on the page, one large or many small, together cover at least 40% of the page height.
+2. Fewer than 3 text lines sit on top of those images, ignoring the top and bottom 15% of the page. Header and footer text is allowed; a PDF that already has an OCR text layer stays text-based.
+
+Image width is not checked, so a narrow full-height image on every page also counts.
+
+## Faint scans with Tesseract
+
+Some black-and-white scans have faint letters broken into dots, and Tesseract skips whole lines of them. A page like this is detected (closing one-pixel gaps in the ink removes more pieces than it leaves) and lightly blurred before OCR. Other pages are passed to Tesseract unchanged, and each page is read once.
+
 ## IIIF manifest generation
 
 For `egazette`/`sebi` documents with extractable images, an IIIF Presentation API 3.0 manifest (`manifest/<pdfname>/manifest.json`) is written alongside the HTML, with a link to it added in the HTML. Use `-pu/--public-base-url` to get correct URLs outside local development.
@@ -94,11 +135,13 @@ source/
 ├── Page.py               # Per-page layout analysis, content classification, multi-column detection/reordering
 ├── HTMLBuilder.py         # HTML generation and styling (HTMLBuilderChromeLens: OCR/scanned-copy path)
 ├── Acts.py                # "acts" document type processing
+├── DocWorkspace.py        # "docworkspace" type: one <pre> for the whole document
 ├── SebiCirculars.py       # "sebi"/"sebi_circulars" document type processing
 ├── Amendment.py           # Amendment detection and structuring
 ├── TableExtraction.py     # Table / borderless-table detection
 ├── Table.py                # Table building mixin
 ├── Figure.py               # Image/figure extraction
+├── ImagePage.py            # Page-image checks for scanned-copy detection
 ├── Manifest.py             # IIIF Presentation API 3.0 manifest generation (eGazette/SEBI)
 ├── CompareLevel.py         # Section/heading level comparison
 ├── FontMapper.py           # Dynamic font mapping

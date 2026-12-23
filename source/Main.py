@@ -16,11 +16,16 @@ from .ParserTool import ParserTool, ChromeLensParserTool, TesseractParserTool
 from .Page import Page, SectionState
 from .HTMLBaseBuilder import HTMLBaseBuilder
 from .Judgment import JudgmentBuilder
+from .DocWorkspace import DocWorkspaceBuilder
 from .HTMLBuilder import HTMLBuilder, HTMLBuilderChromeLens, HtmlBuilderV2
 from .Acts import Acts
 from .SebiCirculars import SebiCirculars
 from .Amendment import Amendment
 from .Utils import *
+from .HeaderPatterns import HeaderPatternSpec
+from .UnmarkedFootnotes import detect_unmarked_footnotes
+from .TableFootnoteMarkers import drop_unsupported_table_markers
+from .RepeatedHeader import mark_repeated_pre_header
 from .FontMapper import DynamicFontMapper
 from .Manifest import IIIFManifest
 from .Figure import PageImages
@@ -624,7 +629,7 @@ class Main:
                  attribution=None, figure_text=False, font_conv_map=None,
                  ocr_engine_image_text="tesseract", font_model=None, font_lang=None,
                  font_detect=True, show_fonts=False, ocr_engine_pdf_parser=None,
-                 keep_xml=False): #start,end,is_amendment_pdf,output_dir, pdf_type):
+                 keep_xml=False, header_patterns=None): #start,end,is_amendment_pdf,output_dir, pdf_type):
         self.logger = logging.getLogger('source.Main')
         # names this run's files in the shared cache directories, see
         # get_run_cache_pdf()
@@ -716,6 +721,13 @@ class Main:
         self.total_pgs = 0
         self.all_pgs = {}
         self.pdf_type = pdf_type  # Store pdf_type for later use
+        self.header_pattern_spec = HeaderPatternSpec.from_value(header_patterns)
+        if self.header_pattern_spec is not None and pdf_type != 'judgments':
+            self.logger.warning(
+                f"[!] header patterns (-hp) only apply to the 'judgments' type, "
+                f"ignoring them for '{pdf_type}'."
+            )
+            self.header_pattern_spec = None
         self.has_doc_end = has_doc_end
         self.is_amendment_pdf = is_amendment_pdf
         self.has_side_notes = has_side_notes
@@ -882,6 +894,34 @@ class Main:
                 )
 
         return font_res
+
+    def unlock_pdf(self):
+        try:
+            if not os.path.exists(self.pdf_path) or not self.is_pdf_file(self.pdf_path):
+                return
+
+            with pymupdf.open(self.pdf_path) as doc:
+                if doc.permissions & pymupdf.PDF_PERM_COPY:
+                    return
+
+                unlocked_dir = os.path.join(self.get_run_cache_pdf(), 'unlocked')
+                os.makedirs(unlocked_dir, exist_ok = True)
+                unlocked_path = os.path.join(unlocked_dir, os.path.basename(self.pdf_path))
+                doc.save(unlocked_path, encryption = pymupdf.PDF_ENCRYPT_NONE)
+        except Exception as e:
+            self.logger.warning(
+                "[!] Could not unlock %s, using it as it is: %s", self.pdf_path, e
+            )
+            return
+
+        self.logger.info(
+            "%s does not allow text extraction, parsing the unlocked copy %s instead",
+            self.pdf_path, unlocked_path
+        )
+
+        self.pdf_path = unlocked_path
+        if self.fontmapper is not None:
+            self.fontmapper.pdf_path = unlocked_path
 
     # --- func to repair the broken ToUnicode maps a pdf's fonts may carry ---
     def repair_tounicode(self):
@@ -2139,6 +2179,9 @@ class Main:
                                                 + tuple(INDIC_SENTENCE_END_CHARS) + tuple(INDIC_SEMICOLON_CHARS)
             return SebiCirculars(self.unique_images, self.all_footnote_text, sentence_completion_punctutation, pdf_type, docend_symbol)
 
+        elif pdf_type == 'docworkspace':
+            return DocWorkspaceBuilder(self.unique_images, self.all_footnote_text, pdf_type=pdf_type)
+
         elif pdf_type == 'judgments':
             sentence_completion_punctutation = ("'.",'".',".'", '."', "';", ";'", ';"','";') \
                 + tuple(INDIC_SENTENCE_END_CHARS) + tuple(INDIC_SEMICOLON_CHARS)
@@ -2252,7 +2295,10 @@ class Main:
             # page.get_italic_blockquotes(pdf_type)
             # self.amendment.check_for_blockquotes_judgments(page, judgments_mode=True)
             self.amendment.judgment_blockquote_v2(page)
-            page.detect_sparse_pre()
+            if self.table_unwrapped:
+                page.detect_sparse_pre_in_unwrapped_cells()
+            else:
+                page.detect_sparse_pre()
             # page.detect_pre()
 
             # page.get_titles(pdf_type)
@@ -2305,6 +2351,13 @@ class Main:
         if len(gaps) % 2:
             return gaps[mid]
         return (gaps[mid - 1] + gaps[mid]) / 2.0
+
+    def process_pages_docworkspace(self, pdf_type):
+        for page in self.all_pgs.values():
+            self.logger.info(f"Processing page num-{page.pg_num}")
+            page.all_tbs = dict.fromkeys(page.all_tbs, "pre")
+            page.sort_all_boxes()
+            page.print_all()
 
     def process_pages(self, pdf_type):
         for page in self.all_pgs.values():
@@ -2400,8 +2453,15 @@ class Main:
             page.get_figures()#pg)
             page.reconcile_figure_names()
             page.label_table_tbs()
+            page.release_tbs_beside_tables()
 
             # page.line_based_header_footer_detection()
+
+        if self.pdf_type == 'docworkspace':
+            self.finalize_unique_images()
+            if not self.unique_images:
+                self.remove_empty_manifest_dir(base_name_of_file, output_dir)
+            return
 
         if self.pdf_type == 'judgments':
             self.unwrap_table_document()
@@ -2425,6 +2485,7 @@ class Main:
         seen_footnote = set()
         for page_num, page in self.all_pgs.items():
             protected_tbs = protected_tbs_by_page.get(page_num, set())
+            drop_unsupported_table_markers(page, protected_tbs)
             page.mark_standalone_footnote_markers(protected_tbs)
             if self.is_footnote_continuation:
                 previous_page_footnote_font_size, seen_footnote = (
@@ -2437,6 +2498,7 @@ class Main:
             else:
                 page.get_footnotes(protected_tbs=protected_tbs)
             page.detect_footnote_blocks_by_style(protected_tbs)
+            detect_unmarked_footnotes(page, protected_tbs)
 
         if detect_header_footer:
             self.finalize_adaptive_header_footer_detection()
@@ -2481,6 +2543,8 @@ class Main:
         if self.pdf_type == 'judgments':
             self.flatten_pre_header_tables()
             self.flatten_leading_pre_header_tables()
+            self.fill_pre_header_gaps()
+            mark_repeated_pre_header(self.all_pgs, self.table_unwrapped)
 
         if self.pdf_type == 'sebi':
             self.detect_sebi_front_matter(pages)
@@ -2492,6 +2556,7 @@ class Main:
         self.logger.info(self.all_footnote_text)
 
     def unwrap_table_document(self):
+        self.table_unwrapped = False
         covered = False
         for page in self.all_pgs.values():
             tables = 0
@@ -2511,6 +2576,7 @@ class Main:
             return
 
         self.logger.info("Every page of the document is a table: its cells are read as the judgment text")
+        self.table_unwrapped = True
         for page in self.all_pgs.values():
             header_ids = {}
             for idx, frame in page.tabular_datas.tables.items():
@@ -3449,18 +3515,45 @@ class Main:
     def get_scanned_copy_parser_engine(self, pdf_type):
         if self.ocr_engine_pdf_parser is not None:
             return self.ocr_engine_pdf_parser
-        if pdf_type in {'egazette', 'acts', 'sebi_circulars'}:
+        if pdf_type in {'egazette', 'acts', 'sebi_circulars', 'docworkspace'}:
             return "chromelens"
         return "tesseract"
+
+    def read_with_chromelens(self, pdf_type, start_page, end_page):
+        try:
+            pages = ChromeLensParserTool(self.pdf_path,
+                                         detect_styles=pdf_type not in BLUEBELL_PDF_TYPES)\
+                                .build_xml(start_page, end_page)
+        except Exception as e:
+            self.logger.error(f"Chrome Lens failed: {e}")
+            return None
+        if any(pg.find(".//text") is not None for pg in pages):
+            return self.read_empty_pages_with_tesseract(pages, pdf_type)
+        self.logger.error("Chrome Lens returned no text for the document")
+        return None
+
+    def read_empty_pages_with_tesseract(self, pages, pdf_type):
+        empty = [int(pg.attrib["id"]) for pg in pages if pg.find(".//text") is None]
+        if not empty:
+            return pages
+        self.logger.warning(f"Chrome Lens returned no text for pages {empty}, reading them with Tesseract")
+        try:
+            retried = TesseractParserTool(self.pdf_path, self.ocr_language,
+                                          detect_styles=pdf_type not in BLUEBELL_PDF_TYPES)\
+                                              .build_xml(page_numbers=empty)
+        except Exception as e:
+            self.logger.error(f"Tesseract could not read pages {empty}: {e}")
+            return pages
+        read = {pg.attrib["id"]: pg for pg in retried}
+        return [read.get(pg.attrib["id"], pg) for pg in pages]
 
     def process_scanned_copy(self, pdf_type, base_name_of_file, start_page,
                              end_page):
         parser_engine = self.get_scanned_copy_parser_engine(pdf_type)
+        pages = None
         if parser_engine == "chromelens":
-            pages = ChromeLensParserTool(self.pdf_path,
-                                         detect_styles=pdf_type not in BLUEBELL_PDF_TYPES)\
-                                .build_xml(start_page, end_page)
-        else:
+            pages = self.read_with_chromelens(pdf_type, start_page, end_page)
+        if pages is None:
             pages = TesseractParserTool(self.pdf_path, self.ocr_language,
                                         detect_styles=pdf_type not in BLUEBELL_PDF_TYPES)\
                                             .build_xml(start_page, end_page)
@@ -3477,6 +3570,8 @@ class Main:
             self.process_pages_sebi(pdf_type)
         elif pdf_type == 'judgments':
             self.process_pages_judgments(pdf_type)
+        elif pdf_type == 'docworkspace':
+            self.process_pages_docworkspace(pdf_type)
         else:
             self.process_pages(pdf_type)
         self.logger.info("Finished Processing of pages for: %s", self.pdf_path)
@@ -3484,6 +3579,7 @@ class Main:
     # --- parse pdf using pdfminer to convert to XML ---       
     def parsePDF(self, pdf_type, char_margin, word_margin, line_margin, \
                 start_page, end_page):
+        self.unlock_pdf()
         # a font whose ToUnicode map is broken is repaired in a copy of the pdf
         # before anything reads it, so that the xml parsed here and camelot
         # both get the characters that are really on the page
@@ -3562,6 +3658,8 @@ class Main:
                     self.process_pages_sebi(pdf_type)
                 elif pdf_type == 'judgments':
                     self.process_pages_judgments(pdf_type)
+                elif pdf_type == 'docworkspace':
+                    self.process_pages_docworkspace(pdf_type)
                 else:
                     self.process_pages(pdf_type)
                 self.logger.info("Finished Processing of pages for: %s", self.pdf_path)
@@ -4654,6 +4752,16 @@ class Main:
         hit = None
         hit_row = None
 
+        if self.header_pattern_spec is not None:
+            if self.header_pattern_spec.zero_start:
+                self.logger.info(f"Header patterns '{self.header_pattern_spec.label}' say this source has no header")
+                return
+            source_hit = self.header_pattern_spec.locate(rows, closing_match, self.logger)
+            if source_hit is not None:
+                hit = source_hit
+                hit_row = rows[hit]
+                tiers = []
+
         for tier_idx, tier in enumerate(tiers, start=1):
 
             built = ""
@@ -4921,6 +5029,29 @@ class Main:
                 if any((page_num, -tb.coords[1]) >= boundary for tb in tbs):
                     continue
                 self.flatten_table_into_pre_header(page_num, page_obj, table_id, tbs, "Sebi front matter")
+
+    def fill_pre_header_gaps(self):
+        placed = [
+            (page_num, tb.coords[1])
+            for page_num, page_obj in self.all_pgs.items()
+            for tb, label in page_obj.all_tbs.items()
+            if label == "pre_header" and hasattr(tb, "coords")
+        ]
+        if not placed:
+            return
+        last_page = max(page_num for page_num, bottom in placed)
+        last_bottom = min(bottom for page_num, bottom in placed if page_num == last_page)
+        for page_num, page_obj in self.all_pgs.items():
+            if page_num > last_page:
+                continue
+            for tb, label in page_obj.all_tbs.items():
+                if label is not None or not hasattr(tb, "coords") or not tb.extract_text_from_tb().strip():
+                    continue
+                if page_num == last_page and (tb.coords[1] + tb.coords[3]) / 2 <= last_bottom:
+                    continue
+                page_obj.all_tbs[tb] = "pre_header"
+                self.logger.info(f"Judgment pre header: unlabelled textbox on page {page_num} taken into the pre block: "
+                                 f"{tb.extract_text_from_tb().strip()[:60]}")
 
     def flatten_pre_header_tables(self):
         pre_tops = []
@@ -5293,7 +5424,7 @@ def get_arg_parser():
     parser.add_argument('-x','--keep-xml',dest="keep_xml",action = "store_true",\
                         required = False, default = False, help = "saves the intermediate xml in cache_xml folder")
     parser.add_argument('-t','--type', dest= 'pdf_type', action = 'store', \
-                        required = False, help= 'which helps to process and convert html type = (sebi | acts)' )
+                        required = False, help= 'which helps to process and convert html type = (sebi | acts | docworkspace)' )
     parser.add_argument('-lm', '--line-margin', dest='line_margin', action='store', \
                         required=False, default=None, help = 'if requires, set line margin threshold for pdf miner')
     parser.add_argument('-cm', '--char-margin', dest='char_margin', action='store', \
@@ -5322,7 +5453,7 @@ def get_arg_parser():
                       required=False, default=None, choices=OCR_PDF_PARSERS_AVAILABLE,
                       help='OCR engine used to parse a scanned-copy PDF into text (page-text extraction path, '
                            'distinct from -oe/--ocr-engine-image-text which is for figure/image text). Default: '
-                           'chromelens for egazette/acts/sebi_circulars, tesseract otherwise; pass explicitly to '
+                           'chromelens for egazette/acts/sebi_circulars/docworkspace, tesseract otherwise; pass explicitly to '
                            f'override that default in either direction. One of: {", ".join(OCR_PDF_PARSERS_AVAILABLE)}')
     parser.add_argument('-sc', '--scanned-copy', dest = 'scanned_copy', action = 'store_true',
                         required = False, default = False, help = 'mention if the pdf copy is scanned')
@@ -5409,6 +5540,15 @@ def get_arg_parser():
                                'made of it, as data-detected-font="CLASS". '
                                'Html output only, so it does nothing for the types written '
                                'as bluebell (%s).' % ' | '.join(sorted(BLUEBELL_PDF_TYPES)))
+    parser.add_argument('-hp', '--header-patterns', dest = 'header_patterns', action = 'append',
+                        required = False, default = None, metavar = 'SOURCE|PATTERN[,PATTERN..]',
+                        help = 'judgments only: where the header (pre_header) ends is looked '
+                               'for with these patterns first, in the order given, before the '
+                               'built-in tiers (which stay the fallback). Either one source '
+                               'name (-hp delhi) or a list of pattern names, optionally '
+                               'name@guard or re:<regex> (-hp oral_order,order_start,judge_start). '
+                               'Repeat the option or separate with commas. See '
+                               'header_patterns_by_source.txt for every source.')
     return parser
 
 
@@ -5488,7 +5628,7 @@ if __name__ == "__main__":
                 rights, provider_id, provider_name, attribution,
                 figure_text, args.font_conv_map, ocr_engine_image_text,
                 args.font_model, args.font_lang, args.font_detect, args.show_fonts,
-                ocr_engine_pdf_parser, args.keep_xml)
+                ocr_engine_pdf_parser, args.keep_xml, args.header_patterns)
     # margins = compute_optimal_char_margin(pdf_path)
     char_margin = args.char_margin # str(margins)
     word_margin = args.word_margin # str(margins['word_margin'])

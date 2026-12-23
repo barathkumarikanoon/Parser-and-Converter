@@ -64,7 +64,7 @@ class Page:
                                 pdf_type=pdf_type, ocr_engine=ocr_engine,
                                 page_images=page_images)
         self.tabular_datas = TableExtraction(self.pdf_path,self.pg_num, pdf_type,
-                                            scanned_copy)
+                                            scanned_copy or pdf_type == 'docworkspace')
         self.borderless_tabular_datas = None
         self.side_notes_datas ={}
         self.is_multicolumn = False
@@ -1430,7 +1430,29 @@ class Page:
                     self.logger.debug(f"Page {self.pg_num}: Labelled textbox within table {idx}")
                 except Exception as e:
                     self.logger.warning(f"Page {self.pg_num}: Failed to label textbox '{tb}' for table {idx} -- {e}")
-    
+
+    def centre_inside_table(self, tb_box, table_box):
+        x_min_table, y_min_table, x_max_table, y_max_table = table_box
+        x_min_textbox, y_min_textbox, x_max_textbox, y_max_textbox = tb_box
+        centre_x = (x_min_textbox + x_max_textbox) / 2
+        centre_y = (y_min_textbox + y_max_textbox) / 2
+        return x_min_table <= centre_x <= x_max_table and y_min_table <= centre_y <= y_max_table
+
+    def release_tbs_beside_tables(self):
+        table_boxes = self.tabular_datas.table_bbox
+        for tb in list(self.all_tbs.keys()):
+            label = self.all_tbs[tb]
+            if not (isinstance(label, tuple) and len(label) == 2 and label[0] == "table"):
+                continue
+            try:
+                if self.centre_inside_table(tb.coords, table_boxes[label[1]]):
+                    continue
+                owner = next((idx for idx, box in table_boxes.items() if self.centre_inside_table(tb.coords, box)), None)
+                self.all_tbs[tb] = None if owner is None else ("table", owner)
+                self.logger.debug(f"Page {self.pg_num}: textbox beside table {label[1]} released to {self.all_tbs[tb]}: '{tb.extract_text_from_tb().strip()[:60]}'")
+            except Exception as e:
+                self.logger.warning(f"Page {self.pg_num}: Failed to check textbox '{tb}' against table {label[1]} -- {e}")
+
     def mark_table_boilerplate(self, idx, source, position):
         boilerplate_label = f"{source}_boilerplate"
         for tb in list(self.all_tbs.keys()):
@@ -2229,6 +2251,31 @@ class Page:
         if self.borderless_tabular_datas is None:
             return None
         return getattr(self.borderless_tabular_datas, "continuation_out", None)
+    def is_justified_prose(self, tb):
+        tolerance = 0.03 * (self.body_endX - self.body_startX)
+        rows = []
+        boxes = []
+        for textline in tb.tbox.findall(".//textline"):
+            bbox = textline.attrib.get("bbox")
+            if bbox and "".join(t.text or "" for t in textline.findall(".//text")).strip():
+                boxes.append(tuple(map(float, bbox.split(","))))
+        for x0, y0, x1, y1 in sorted(boxes, key=lambda box: -box[1]):
+            if rows and abs(rows[-1][1] - y0) <= 0.4 * (y1 - y0):
+                rows[-1] = [min(rows[-1][0], x0), rows[-1][1], max(rows[-1][2], x1)]
+            else:
+                rows.append([x0, y0, x1])
+        full = sum(1 for x0, _, x1 in rows
+                   if x0 - self.body_startX <= tolerance and self.body_endX - x1 <= tolerance)
+        return full >= 2 and 2 * full >= len(rows)
+
+    def detect_sparse_pre_in_unwrapped_cells(self):
+        held = [tb for tb, label in self.all_tbs.items() if label is None and self.is_justified_prose(tb)]
+        for tb in held:
+            self.all_tbs[tb] = "prose"
+        self.detect_sparse_pre()
+        for tb in held:
+            self.all_tbs[tb] = None
+
     def detect_sparse_pre(self):
         SPARSE_MARGIN_RATIO = 0.30
         ROW_GAP_RATIO = 0.15
@@ -2638,4 +2685,62 @@ class Page:
                                       f"{[(row_info[idx][0], rows[idx][0]['text'][:40]) for idx in range(start, end)]}")
                     mark_pre(run)
             start = end
+
+        RIGHT_START_RATIO = 0.5
+
+        def starts_past_middle(row):
+            row_col = item_column(row[0])
+            ref_start, ref_end = self.column_bounds[row_col] if row_col is not None else (body_start, body_end)
+            return row[0]["x0"] - ref_start > (ref_end - ref_start) * RIGHT_START_RATIO
+
+        def under_blockquote(row):
+            if group_follows_blockquote(max(it["y1"] for it in row), row_height_of(row)):
+                return True
+            above = block_above(row)
+            label = None if above is None else self.all_tbs.get(above[1])
+            return label is not None and "blockquote" in label
+
+        def owns_textboxes(row):
+            own = {it["tb"] for it in row}
+            line_ids = {it["line_id"] for it in row}
+            return all(it["line_id"] in line_ids for it in items if it["tb"] in own)
+
+        for idx, row in enumerate(rows):
+            if row_info[idx][0] != "right" or any(self.all_tbs[it["tb"]] is not None for it in row):
+                continue
+            if starts_past_middle(row) and not under_blockquote(row) and owns_textboxes(row):
+                self.logger.debug(f"sparse pre lone right row on page {self.pg_num}: {row[0]['text'][:40]}")
+                mark_pre([row])
+
+        def short_unlabelled_row(idx):
+            row = rows[idx]
+            return (row_info[idx][0] in ("left", "right", "center")
+                    and row[-1]["x1"] - row[0]["x0"] <= body_width * SPARSE_MARGIN_RATIO
+                    and all(self.all_tbs[it["tb"]] is None for it in row)
+                    and not is_separator_line(" ".join(it["text"] for it in row)))
+
+        def ends_page(row):
+            bottom = min(it["y0"] for it in row)
+            own = {it["tb"] for it in row}
+            return not any(
+                tb not in own and y1 <= bottom
+                and self.all_tbs[tb] not in ("header", "footer", "footnote", "side notes")
+                and tb.extract_text_from_tb().strip()
+                for y0, y1, tb in page_spans
+            )
+
+        tail = n_rows
+        while tail > 0 and short_unlabelled_row(tail - 1):
+            tail -= 1
+        if 0 < tail < n_rows and ends_page(rows[-1]) \
+                and all(self.all_tbs[it["tb"]] == "pre" for it in rows[tail - 1]) \
+                and all(
+                    nothing_between(upper, lower)
+                    and item_column(upper[0]) == item_column(lower[0])
+                    for upper, lower in zip(rows[tail - 1:], rows[tail:])
+                ):
+            self.logger.debug(f"sparse pre trailing rows joined on page {self.pg_num}: "
+                              f"{[row[0]['text'][:40] for row in rows[tail:]]}")
+            for row in rows[tail:]:
+                mark_pre([row])
 

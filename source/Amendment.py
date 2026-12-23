@@ -750,6 +750,11 @@ class Amendment:
             return False
         return shift is None or shift <= tol
 
+    @staticmethod
+    def is_trigger_tail(text):
+        marks = "".join(text.split())
+        return 0 < len(marks) <= 2 and all(c == "−" or unicodedata.category(c) == "Pd" for c in marks)
+
     def end_bq2_mode(self):
         self.bq2_mode = None
         self.bq2_soft_quote = False
@@ -1176,6 +1181,9 @@ class Amendment:
                     set_list(row, False)
                 else:
                     row["category"] = "blockquote"
+                continue
+            if pending and self.is_trigger_tail(text):
+                self.logger.debug(f"blockquote_v2 trigger kept over a wrapped dash on page {pg_num}: {text[:60]}")
                 continue
             self.bq2_pending_trigger = bool(self.BQ2_TRIGGER_RE.search(text))
             self.bq2_soft_trigger = not self.bq2_pending_trigger and bool(self.BQ2_SOFT_TRIGGER_RE.search(text))
