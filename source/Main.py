@@ -3515,7 +3515,7 @@ class Main:
     def get_scanned_copy_parser_engine(self, pdf_type):
         if self.ocr_engine_pdf_parser is not None:
             return self.ocr_engine_pdf_parser
-        if pdf_type in {'egazette', 'acts', 'sebi_circulars'}:
+        if pdf_type in {'egazette', 'acts', 'sebi_circulars', 'docworkspace'}:
             return "chromelens"
         return "tesseract"
 
@@ -5453,7 +5453,7 @@ def get_arg_parser():
                       required=False, default=None, choices=OCR_PDF_PARSERS_AVAILABLE,
                       help='OCR engine used to parse a scanned-copy PDF into text (page-text extraction path, '
                            'distinct from -oe/--ocr-engine-image-text which is for figure/image text). Default: '
-                           'chromelens for egazette/acts/sebi_circulars, tesseract otherwise; pass explicitly to '
+                           'chromelens for egazette/acts/sebi_circulars/docworkspace, tesseract otherwise; pass explicitly to '
                            f'override that default in either direction. One of: {", ".join(OCR_PDF_PARSERS_AVAILABLE)}')
     parser.add_argument('-sc', '--scanned-copy', dest = 'scanned_copy', action = 'store_true',
                         required = False, default = False, help = 'mention if the pdf copy is scanned')
