@@ -439,8 +439,8 @@ class Detector:
 def detect_unmarked_footnotes(page, protected_tbs=None):
     try:
         run(page, protected_tbs if protected_tbs is not None else set())
-    except Exception as e:
-        logger.warning(f"Page {getattr(page, 'pg_num', '?')}: Failed unmarked footnote detection: {e}")
+    except Exception:
+        pass
 
 
 def run(page, protected_tbs):

@@ -895,6 +895,34 @@ class Main:
 
         return font_res
 
+    def unlock_pdf(self):
+        try:
+            if not os.path.exists(self.pdf_path) or not self.is_pdf_file(self.pdf_path):
+                return
+
+            with pymupdf.open(self.pdf_path) as doc:
+                if doc.permissions & pymupdf.PDF_PERM_COPY:
+                    return
+
+                unlocked_dir = os.path.join(self.get_run_cache_pdf(), 'unlocked')
+                os.makedirs(unlocked_dir, exist_ok = True)
+                unlocked_path = os.path.join(unlocked_dir, os.path.basename(self.pdf_path))
+                doc.save(unlocked_path, encryption = pymupdf.PDF_ENCRYPT_NONE)
+        except Exception as e:
+            self.logger.warning(
+                "[!] Could not unlock %s, using it as it is: %s", self.pdf_path, e
+            )
+            return
+
+        self.logger.info(
+            "%s does not allow text extraction, parsing the unlocked copy %s instead",
+            self.pdf_path, unlocked_path
+        )
+
+        self.pdf_path = unlocked_path
+        if self.fontmapper is not None:
+            self.fontmapper.pdf_path = unlocked_path
+
     # --- func to repair the broken ToUnicode maps a pdf's fonts may carry ---
     def repair_tounicode(self):
         """Rewrites the broken ToUnicode maps of the pdf into a repaired copy.
@@ -2267,7 +2295,10 @@ class Main:
             # page.get_italic_blockquotes(pdf_type)
             # self.amendment.check_for_blockquotes_judgments(page, judgments_mode=True)
             self.amendment.judgment_blockquote_v2(page)
-            page.detect_sparse_pre()
+            if self.table_unwrapped:
+                page.detect_sparse_pre_in_unwrapped_cells()
+            else:
+                page.detect_sparse_pre()
             # page.detect_pre()
 
             # page.get_titles(pdf_type)
@@ -2422,6 +2453,7 @@ class Main:
             page.get_figures()#pg)
             page.reconcile_figure_names()
             page.label_table_tbs()
+            page.release_tbs_beside_tables()
 
             # page.line_based_header_footer_detection()
 
@@ -2512,7 +2544,7 @@ class Main:
             self.flatten_pre_header_tables()
             self.flatten_leading_pre_header_tables()
             self.fill_pre_header_gaps()
-            mark_repeated_pre_header(self.all_pgs)
+            mark_repeated_pre_header(self.all_pgs, self.table_unwrapped)
 
         if self.pdf_type == 'sebi':
             self.detect_sebi_front_matter(pages)
@@ -2524,6 +2556,7 @@ class Main:
         self.logger.info(self.all_footnote_text)
 
     def unwrap_table_document(self):
+        self.table_unwrapped = False
         covered = False
         for page in self.all_pgs.values():
             tables = 0
@@ -2543,6 +2576,7 @@ class Main:
             return
 
         self.logger.info("Every page of the document is a table: its cells are read as the judgment text")
+        self.table_unwrapped = True
         for page in self.all_pgs.values():
             header_ids = {}
             for idx, frame in page.tabular_datas.tables.items():
@@ -3545,6 +3579,7 @@ class Main:
     # --- parse pdf using pdfminer to convert to XML ---       
     def parsePDF(self, pdf_type, char_margin, word_margin, line_margin, \
                 start_page, end_page):
+        self.unlock_pdf()
         # a font whose ToUnicode map is broken is repaired in a copy of the pdf
         # before anything reads it, so that the xml parsed here and camelot
         # both get the characters that are really on the page

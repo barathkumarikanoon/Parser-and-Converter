@@ -1430,7 +1430,29 @@ class Page:
                     self.logger.debug(f"Page {self.pg_num}: Labelled textbox within table {idx}")
                 except Exception as e:
                     self.logger.warning(f"Page {self.pg_num}: Failed to label textbox '{tb}' for table {idx} -- {e}")
-    
+
+    def centre_inside_table(self, tb_box, table_box):
+        x_min_table, y_min_table, x_max_table, y_max_table = table_box
+        x_min_textbox, y_min_textbox, x_max_textbox, y_max_textbox = tb_box
+        centre_x = (x_min_textbox + x_max_textbox) / 2
+        centre_y = (y_min_textbox + y_max_textbox) / 2
+        return x_min_table <= centre_x <= x_max_table and y_min_table <= centre_y <= y_max_table
+
+    def release_tbs_beside_tables(self):
+        table_boxes = self.tabular_datas.table_bbox
+        for tb in list(self.all_tbs.keys()):
+            label = self.all_tbs[tb]
+            if not (isinstance(label, tuple) and len(label) == 2 and label[0] == "table"):
+                continue
+            try:
+                if self.centre_inside_table(tb.coords, table_boxes[label[1]]):
+                    continue
+                owner = next((idx for idx, box in table_boxes.items() if self.centre_inside_table(tb.coords, box)), None)
+                self.all_tbs[tb] = None if owner is None else ("table", owner)
+                self.logger.debug(f"Page {self.pg_num}: textbox beside table {label[1]} released to {self.all_tbs[tb]}: '{tb.extract_text_from_tb().strip()[:60]}'")
+            except Exception as e:
+                self.logger.warning(f"Page {self.pg_num}: Failed to check textbox '{tb}' against table {label[1]} -- {e}")
+
     def mark_table_boilerplate(self, idx, source, position):
         boilerplate_label = f"{source}_boilerplate"
         for tb in list(self.all_tbs.keys()):
@@ -2229,6 +2251,31 @@ class Page:
         if self.borderless_tabular_datas is None:
             return None
         return getattr(self.borderless_tabular_datas, "continuation_out", None)
+    def is_justified_prose(self, tb):
+        tolerance = 0.03 * (self.body_endX - self.body_startX)
+        rows = []
+        boxes = []
+        for textline in tb.tbox.findall(".//textline"):
+            bbox = textline.attrib.get("bbox")
+            if bbox and "".join(t.text or "" for t in textline.findall(".//text")).strip():
+                boxes.append(tuple(map(float, bbox.split(","))))
+        for x0, y0, x1, y1 in sorted(boxes, key=lambda box: -box[1]):
+            if rows and abs(rows[-1][1] - y0) <= 0.4 * (y1 - y0):
+                rows[-1] = [min(rows[-1][0], x0), rows[-1][1], max(rows[-1][2], x1)]
+            else:
+                rows.append([x0, y0, x1])
+        full = sum(1 for x0, _, x1 in rows
+                   if x0 - self.body_startX <= tolerance and self.body_endX - x1 <= tolerance)
+        return full >= 2 and 2 * full >= len(rows)
+
+    def detect_sparse_pre_in_unwrapped_cells(self):
+        held = [tb for tb, label in self.all_tbs.items() if label is None and self.is_justified_prose(tb)]
+        for tb in held:
+            self.all_tbs[tb] = "prose"
+        self.detect_sparse_pre()
+        for tb in held:
+            self.all_tbs[tb] = None
+
     def detect_sparse_pre(self):
         SPARSE_MARGIN_RATIO = 0.30
         ROW_GAP_RATIO = 0.15
@@ -2688,7 +2735,7 @@ class Page:
         if 0 < tail < n_rows and ends_page(rows[-1]) \
                 and all(self.all_tbs[it["tb"]] == "pre" for it in rows[tail - 1]) \
                 and all(
-                    tight_pair(upper, lower) and nothing_between(upper, lower)
+                    nothing_between(upper, lower)
                     and item_column(upper[0]) == item_column(lower[0])
                     for upper, lower in zip(rows[tail - 1:], rows[tail:])
                 ):

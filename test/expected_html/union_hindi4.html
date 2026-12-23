@@ -88,18 +88,143 @@
     height: auto;
   }
 </style>
+<style>
+  .footnote-popup {
+    display: none;
+    position: absolute;
+    z-index: 10;
+    box-sizing: border-box;
+    width: max-content;
+    max-width: min(34rem, 85vw);
+    padding: 0.5em 0.75em;
+    background: #fffef5;
+    color: #222;
+    border: 1px solid #999;
+    border-radius: 4px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    font-size: 0.9rem;
+    line-height: 1.5;
+    text-align: left;
+    white-space: normal;
+  }
+
+  .footnote-popup.visible {
+    display: block;
+  }
+</style>
+<script>
+(function () {
+  var popup = null;
+  var timer = null;
+
+  function cancelHide() {
+    clearTimeout(timer);
+  }
+
+  function hide() {
+    if (popup) {
+      popup.className = 'footnote-popup';
+    }
+  }
+
+  function scheduleHide() {
+    cancelHide();
+    timer = setTimeout(hide, 200);
+  }
+
+  function ensurePopup() {
+    if (!popup) {
+      popup = document.createElement('div');
+      popup.className = 'footnote-popup';
+      popup.addEventListener('mouseenter', cancelHide);
+      popup.addEventListener('mouseleave', scheduleHide);
+      document.body.appendChild(popup);
+    }
+    return popup;
+  }
+
+  function markerOf(node) {
+    return node && node.closest ? node.closest('sup[id^="fnref-"] a[href^="#fn-"]') : null;
+  }
+
+  function place(box, link) {
+    var rect = link.getBoundingClientRect();
+    var scrollX = window.pageXOffset;
+    var scrollY = window.pageYOffset;
+    var viewWidth = document.documentElement.clientWidth;
+    var width = box.offsetWidth;
+    var height = box.offsetHeight;
+    var room = viewWidth - width - 8;
+    var left = Math.max(8, Math.min(rect.left, room));
+    var below = window.innerHeight - rect.bottom;
+    var flip = height + 8 > below && rect.top >= height + 8;
+    var top = flip ? rect.top - height - 4 : rect.bottom + 4;
+    box.style.left = (left + scrollX) + 'px';
+    box.style.top = (top + scrollY) + 'px';
+  }
+
+  function show(link) {
+    var note = document.getElementById(link.getAttribute('href').slice(1));
+    if (!note) {
+      return;
+    }
+    cancelHide();
+    var box = ensurePopup();
+    box.textContent = '';
+    Array.prototype.forEach.call(note.childNodes, function (child) {
+      box.appendChild(child.cloneNode(true));
+    });
+    Array.prototype.forEach.call(box.querySelectorAll('a[href^="#fnref-"]'), function (back) {
+      back.parentNode.removeChild(back);
+    });
+    box.className = 'footnote-popup visible';
+    place(box, link);
+  }
+
+  document.addEventListener('mouseover', function (event) {
+    var link = markerOf(event.target);
+    if (link) {
+      show(link);
+    }
+  });
+  document.addEventListener('mouseout', function (event) {
+    if (markerOf(event.target)) {
+      scheduleHide();
+    }
+  });
+  document.addEventListener('focusin', function (event) {
+    var link = markerOf(event.target);
+    if (link) {
+      show(link);
+    }
+  });
+  document.addEventListener('focusout', function (event) {
+    if (markerOf(event.target)) {
+      scheduleHide();
+    }
+  });
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') {
+      hide();
+    }
+  });
+})();
+</script>
 </head>
 <body>
 <p><a href="http://localhost:8000/manifest/union_hindi4/manifest.json" target="_blank">click here for IIIF manifest</a></p>
 
 <p><u>रजिस्ट्री सं. डी.एल.- 33004/9</u>9 <u>REGD. No. D. L.-33004/99</u></p>
-<p>सी.जी.-डी.एल.-अ.-02032022-233805 <b>CG-DL-E-02032022-233805 xxxGIDHxxx xxx</b>GIDE<b>xxx</b></p>
-<p>असाधारण <b>EXTRAORDINARY</b></p>
-<p>भाग <b>II</b>—खण्ड <b>3</b>—उप-खण्ड <b>(i) PART II—Section 3—Sub-section (i)</b></p>
-<p>प्राधिकार से प्रकाशित</p>
-<h4><b>PUBLISHED BY AUTHORITY</b></h4>
+<h4>सी.जी.-डी.एल.-अ.-02032022-233805 CG-DL-E-02032022-233805</h4>
+<h4>xxxGIDHxxx xxxGIDExxx</h4>
+<h4>असाधारण EXTRAORDINARY</h4>
+<h4>भाग II—खण्ड 3—उप-खण्ड (i) PART II—Section 3—Sub-section (i)</h4>
+<h4>प्राधिकार से प्रकाशित PUBLISHED BY AUTHORITY</h4>
 <p>सं. <b>161]</b> नई दिल्ली, सोमवार, फरवरी <b>28, 2022</b>/फाल्गुन <b>9, 1943</b></p>
-<h4><b>No. 161] NEW DELHI, MONDAY, FEBRUARY 28, 2022/PHALGUNA 9, 1943</b> सड़क परिवहन और राजमार्ग मंत्रालय अधिसूचना नई दिल्ली 25 फरवरी, 2022</h4>
+<h4>No. 161] NEW DELHI, MONDAY, FEBRUARY 28, 2022/PHALGUNA 9, 1943</h4>
+<h4>सड़क परिवहन और राजमार्ग मंत्रालय</h4>
+<h4>अधिसूचना</h4>
+<h4>नई दिल्ली 25 फरवरी, 2022</h4>
 <p>सा.का.नि. 164(अ)—मोटर यान अधिनियम, 1988 (1988 का 59) की धारा 212 की उपधारा (1) की अपेक्षानुसार, कें द्रीय मोटर यान नियम, 1989 का और संशोधन करने के लिए प्रारूप नियम, भारत सरकार के सड़क परिवहन और राजमार्ग मंत्रालय की अधिसूचना सं. सा.का.नि. 528(अ), तारीख 2 अगस्त, 2021 द्वारा भारत के राजपत्र, असाधारण, भाग 2, खंड 3, उपखंड (i) में प्रकाशित किए गए थे, उन सभी व्यक्तियों से, जिनके उनसे प्रभावित होने की संभावना थी, उस तारीख से, जिसको उक्त अधिसूचना से युक्त राजपत्र की प्रतियां जनता को उपलब्ध करा दी गई थीं, तीस दिन की अवधि की समाप्ति से पूर्व, आक्षेप और सुझाव आमंत्रित किए गए थे;</p>
 <p>और, उक्त राजपत्र की प्रतियां, 3 अगस्त, 2021 को जनता को उपलब्ध करा दी गई थीं;</p>
 <p>और, उक्त प्रारूप नियमों के संबंध में, जनता से प्राप्त आक्षेप और सुझावों पर कें द्रीय सरकार द्वारा विचार कर लिया गया है ।</p>
@@ -132,7 +257,9 @@
 <p>(ii) क्रम सं. 2 के पश्चात्, निम्नलिखित अंत:स्थापित किया जाएगा, अर्थात् :-- ''2क. ये धाराएं लागू होती हैं : भारतीय दंड संहिता...; मोटर यान अधिनियम :..--;</p>
 <p>(iii) क्रम सं. 12 में, ''मार्ग परमिट विशिष्टियां'' शब्दों के पश्चात्, निम्नलिखित शब्द अंत:स्थापित किए जाएंगे, अर्थात् :-- ''या, विशिष्टियों का उपयोग करने की अनुज्ञप्ति'' ।</p>
 <p>6. उक्त नियमों में उपाबंध 12 के पश्चात्, निम्नलिखित उपाबंध अंत:स्थापित किया जाएगा, अर्थात् :--<span class="header-text">3</span><span class="header-text">[भाग II—खण्ड <sup id="fnref-3-3"><a href="#fn-3-3">3</a></sup>(i)] भारत का राजपत्र : असाधारण</span></p>
-<h4>''उपाबंध 13 (नियम 150क देखें) मोटर यान दुर्घटनाओं के अन्वेषण की प्रक्रिया</h4>
+<h4>''उपाबंध 13</h4>
+<h4>(नियम 150क देखें)</h4>
+<h4>मोटर यान दुर्घटनाओं के अन्वेषण की प्रक्रिया</h4>
 <p><u>1. पुलिस द्वारा सड़क दुर्घटना मामलों का अन्वेष</u>ण</p>
 <p>किसी सड़क दुर्घटना की सूचना प्राप्त होते ही, पुलिस अन्वेषण अधिकारी दुर्घटना स्थल का अन्वेषण करेगा, दुर्घटना स्थल का फोटो/वीडियो लेगा और दुर्घटना में शामिल यान (यानों) और स्के ल के माध्यम से स्थल प्लान तैयार करेगा, यथास्थिति, सड़क (सड़कों) या स्थान (स्थानों) के अभिन्यास और चौड़ाई को दर्शित करते हुए, यान (यानों) की स्थिति और इसमें शामिल व्यक्ति (व्यक्तियों) और ऐसे अन्य तथ्य, जो सुसंगत हों, अन्वेषण करेगा । क्षति के मामलों में, अन्वेषण अधिकारी अस्पताल में क्षति व्यक्तियों का फोटो भी लेगा । अन्वेषण अधिकारी प्रत्यक्षदर्शी साक्षियों/दर्शकों की परीक्षा करते समय स्थल जांच को संचालित करेगा ।</p>
 <p><u>2. अड़तालीस (48) घंटे के भीतर दावा अधिकरण और बीमा कं पनी को दुर्घटना की सूचना दिया जान</u>ा</p>
@@ -217,24 +344,23 @@
 <p>41. दावा अभिकरण के अधिनिर्णयों का रिकार्ड</p>
 <p>दावा अभिकरण द्वारा पारित अधिनिर्णयों का रिकार्ड, अधिनिर्णय की तारीख के अनुसार कालानुक्रमिक क्रम में ऐसी रीति में रखा जाएगा जिससे मुकदमेबाजों/वकीलों को यह सुनिश्चित करने में आसानी हो कि प्रतिकर प्राप्त हो गया है या नहीं । का रिकार्ड का प्रारुप, प्ररुप-18 में होगा ।</p>
 <p>42. राज्य विधिक सेवा प्राधिकरण द्वारा संबद्ध दांडिक न्यायालय के समक्ष पीड़ित समाघात रिपोर्ट फाइल की जाना ।</p>
-<p>प्ररुप – I प्रथम दुर्घटना रिपोर्ट (एफएआर) दावा अधिकरण को अन्वेषण अधिकारी द्वारा दुर्घटना की सूचना की प्राप्ति के 48 घंटे के भीतर पीड़ित(तों) और बीमा कं पनी तथा राज्य विधिक सेवा प्राधिकरण (एसएलएसए) को प्रति</p>
+<p>प्ररुप – I</p>
+<h4>प्रथम दुर्घटना रिपोर्ट (एफएआर)</h4>
+<h4>दावा अधिकरण को अन्वेषण अधिकारी द्वारा</h4>
+<p>दुर्घटना की सूचना की प्राप्ति के 48 घंटे के भीतर पीड़ित(तों) और बीमा कं पनी तथा राज्य विधिक सेवा प्राधिकरण (एसएलएसए) को प्रति</p>
 <table style='white-space: pre-wrap;' border="1" class="dataframe">
   <tbody>
     <tr>
       <td>प्रथम सूचना रिपोर्ट संख्या</td>
-      <td></td>
     </tr>
     <tr>
       <td>तारीख</td>
-      <td></td>
     </tr>
     <tr>
       <td>धारा के अधीन</td>
-      <td></td>
     </tr>
     <tr>
       <td>पुलिस स्टेशन</td>
-      <td></td>
     </tr>
   </tbody>
 </table>
@@ -545,13 +671,9 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>iii.</td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -561,21 +683,15 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>v.</td>
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>vi.</td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -585,14 +701,10 @@
       <td>अन् य दुर्घटना ब् यौरा</td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>i.</td>
       <td>दर्ज करने की तारीख और &#10;दिनांक</td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
     </tr>
@@ -601,30 +713,22 @@
       <td>लैंडमार्क</td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>iii.</td>
       <td>गंभीरता</td>
-      <td></td>
       <td>घातक &#10;गंभीर चोट &#10;साधारण चोट अस्पताल में भर्ती &#10;साधारण चोट गैर अस्पताल में भर्ती &#10;कोई चोट नहीं</td>
-      <td></td>
       <td></td>
     </tr>
     <tr>
       <td>iv.</td>
       <td>गिनती</td>
-      <td></td>
       <td>घायल</td>
-      <td></td>
       <td>मृतक</td>
     </tr>
     <tr>
       <td></td>
       <td>चालकों</td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
     </tr>
@@ -633,14 +737,10 @@
       <td>यात्रियों</td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>पैदल यात्रियों</td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
     </tr>
@@ -649,23 +749,17 @@
       <td>पशु</td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>v.</td>
       <td>टक् क् र का प्रकार</td>
-      <td></td>
       <td>वाहन से वाहन  &#10;वाहन से पैदल यात्री &#10;वाहन से साइकिल  &#10;वाहन से तिपहिया  &#10;वाहन से पशु चालित गाड़ी  &#10;वाहन से पशु  &#10;फिसलना</td>
-      <td></td>
       <td></td>
     </tr>
     <tr>
       <td>vi.</td>
       <td>टक् कर की प्रकृ ति</td>
-      <td></td>
       <td>सीधी टक्कर &#10;पार्क  किए गए वाहन को टक् कर &#10;पेड़ को टक् कर &#10;स्थायी/स्थिर वस्तु को टक् कर &#10;पीछे से टक् कर &#10;साइड से टक् कर</td>
-      <td></td>
       <td></td>
     </tr>
   </tbody>
@@ -851,25 +945,21 @@
 <p>दावा अभिकरण एक जांच संचालित करेगा जो दुर्घटना के बारह मास के भीतर पूर्ण की जाएगी ।</p>
 <p>दुर्घटना के बारह मास के भीतर कार्यवाही पूर्ण की जाएगी ।</p>
 <p>प्ररुप-III</p>
-<p>चालक का प्ररुप</p>
+<h4>चालक का प्ररुप</h4>
 <p>यान(नों) के चालक द्वारा जांच अधिकारी को दुर्घटना के तीस(30) दिन के भीतर पीड़ित(तों) और बीमा कं पनी को प्रति</p>
 <table style='white-space: pre-wrap;' border="1" class="dataframe">
   <tbody>
     <tr>
       <td>प्रथम सूचना रिपोर्ट संख्या</td>
-      <td></td>
     </tr>
     <tr>
       <td>तारीख</td>
-      <td></td>
     </tr>
     <tr>
       <td>धारा के अधीन</td>
-      <td></td>
     </tr>
     <tr>
       <td>पुलिस स्टेशन</td>
-      <td></td>
     </tr>
   </tbody>
 </table>
@@ -1068,24 +1158,22 @@
 <p>संलग्न किए जाने वाले दस्तावेज</p>
 <p>i. पहचान/निवास प्रमाणपत्र</p>
 <p>ii. चालन अनुज्ञप्ति</p>
-<p>iii. बीमा पालिसी प्ररुप-IV स्वामी/ बीमित का प्ररुप यान(यों) के स्वामी द्वारा जांच अधिकारी को दुर्घटना के तीस(30) दिनों की अवधि के भीतर पीड़ित(तों) और बीमा कं पनी को प्रति</p>
+<p>iii. बीमा पालिसी प्ररुप-IV</p>
+<h4>स्वामी/ बीमित का प्ररुप</h4>
+<p>यान(यों) के स्वामी द्वारा जांच अधिकारी को दुर्घटना के तीस(30) दिनों की अवधि के भीतर पीड़ित(तों) और बीमा कं पनी को प्रति</p>
 <table style='white-space: pre-wrap;' border="1" class="dataframe">
   <tbody>
     <tr>
       <td>प्रथम सूचना रिपोर्ट संख्या</td>
-      <td></td>
     </tr>
     <tr>
       <td>तारीख</td>
-      <td></td>
     </tr>
     <tr>
       <td>धारा के अधीन</td>
-      <td></td>
     </tr>
     <tr>
       <td>पुलिस स्टेशन</td>
-      <td></td>
     </tr>
   </tbody>
 </table>
@@ -1141,12 +1229,7 @@
       <td>यान का प्रकार</td>
       <td>मोटर चालित -दो पहिया आटो&#10;कार/जीप/टैक्सी&#10;साइकिल&#10;रिक्शा&#10;बाइसाइकिल&#10;हाथ से चलने वाला ठेला टैंपो/ट्रैक्टर</td>
     </tr>
-  </tbody>
-</table>
-<table style='white-space: pre-wrap;' border="1" class="dataframe">
-  <tbody>
     <tr>
-      <td></td>
       <td></td>
       <td></td>
       <td>बस ट्रक/लारी पशु द्वारा खींची जाने वाली गाड़ी भारी जोड़ वाला यान/ट्राली अज्ञात अन्य (विनिर्दिष्ट करें)</td>
@@ -1154,71 +1237,59 @@
     <tr>
       <td></td>
       <td>यान उपयोग प्रकार</td>
-      <td></td>
       <td>निजी यान&#10;वाणिज्यिक यान&#10;माल और गाड़ी&#10;कचरे का ट्रक&#10;टैक्सी/किराए का यान लोक सेवा यान&#10;शैक्षिक संस्थान बस अन्य (विनिर्दिष्ट करें)</td>
     </tr>
     <tr>
       <td>2.</td>
       <td>स् वामी के  ब् यौरे</td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>नाम&#10;कंपनी की दशा में, मोटर यान अधिनियम, 198 की धारा 199 के अनुसार प्रभारी व्यक्ति का नाम</td>
-      <td></td>
       <td></td>
     </tr>
     <tr>
       <td></td>
       <td>पिता का नाम</td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>मोबाइल संख्या</td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>पता</td>
-      <td></td>
       <td></td>
     </tr>
     <tr>
       <td></td>
       <td>व्यवसाय</td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>3.</td>
       <td>चालक के  ब् यौरे</td>
-      <td></td>
       <td></td>
     </tr>
     <tr>
       <td></td>
       <td>पिता का नाम</td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>मोबाइल संख्या</td>
-      <td></td>
       <td></td>
     </tr>
     <tr>
       <td></td>
       <td>पता</td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -1227,35 +1298,39 @@
       <td></td>
       <td>चालन अनुज्ञप्ति संख्यांक</td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>वैधता की अवधि</td>
-      <td></td>
       <td></td>
     </tr>
     <tr>
       <td></td>
       <td>अनुज्ञप्ति प्राधिकारी</td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>4.</td>
       <td>बीमा के  ब् यौरे</td>
-      <td></td>
       <td></td>
     </tr>
     <tr>
       <td></td>
       <td>पालिसी संख्या</td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
-      <td>पालिसी की अवधि बीमा कंपनी का नाम</td>
+      <td>पालिसी की अवधि</td>
+      <td></td>
+    </tr>
+  </tbody>
+</table>
+<table style='white-space: pre-wrap;' border="1" class="dataframe">
+  <tbody>
+    <tr>
+      <td></td>
+      <td>बीमा कंपनी का नाम</td>
       <td></td>
       <td></td>
     </tr>
@@ -1361,24 +1436,22 @@
 <p>i. पहचान/निवास प्रमाणपत्र</p>
 <p>ii. रजिस्ट्रीकरण प्रमाणपत्र</p>
 <p>iii. चालक की चालन अनुज्ञप्ति</p>
-<p>iv. बीमा पालिसी v अुनज्ञा पत्र vi फिटनेस प्ररुप-V अंतरिम दुर्घटना रिपोर्ट (आईएआर) यात्रियों और पैदल यात्रियों द्वारा जांच अधिकारी द्वारा दावा अभिकरण को दुर्घटना के पचास(50) दिनों के भीतर पीड़ितों और बीमा कं पनी तथा एसएलएसए को प्रति<span class="header-text">24   THE GAZETTE OF INDIA : EXTRAORDINARY     [PART II—SEC. 3(i)]</span></p>
+<p>iv. बीमा पालिसी v अुनज्ञा पत्र vi फिटनेस प्ररुप-V</p>
+<h4>अंतरिम दुर्घटना रिपोर्ट (आईएआर)</h4>
+<p>यात्रियों और पैदल यात्रियों द्वारा जांच अधिकारी द्वारा दावा अभिकरण को दुर्घटना के पचास(50) दिनों के भीतर पीड़ितों और बीमा कं पनी तथा एसएलएसए को प्रति<span class="header-text">24   THE GAZETTE OF INDIA : EXTRAORDINARY     [PART II—SEC. 3(i)]</span></p>
 <table style='white-space: pre-wrap;' border="1" class="dataframe">
   <tbody>
     <tr>
       <td>प्रथम सूचना रिपोर्ट संख्या</td>
-      <td></td>
     </tr>
     <tr>
       <td>तारीख</td>
-      <td></td>
     </tr>
     <tr>
       <td>धारा के अधीन</td>
-      <td></td>
     </tr>
     <tr>
       <td>पुलिस स्टेशन</td>
-      <td></td>
     </tr>
   </tbody>
 </table>
@@ -1832,24 +1905,21 @@
 <p>iii. स्वामी द्वारा प्रस्तुत किए गए दस्तावेजों के साथ स्वामी का प्ररुप 3</p>
 <p>iv. सत्यापन रिपोर्ट</p>
 <p>प्ररुप -VI</p>
-<p>पीड़ित/दावेदारों का प्ररुप दुर्घटना के साठ (60) दिन के भीतर पीड़ित (पीड़ितों)/दावेदार(दावेदारों) और चिकित्सा अधिकारियों द्वारा जांच अधिकारी को बीमा कं पनी और एसएलएसए को प्रति</p>
+<h4>पीड़ित/दावेदारों का प्ररुप</h4>
+<p>दुर्घटना के साठ (60) दिन के भीतर पीड़ित (पीड़ितों)/दावेदार(दावेदारों) और चिकित्सा अधिकारियों द्वारा जांच अधिकारी को बीमा कं पनी और एसएलएसए को प्रति</p>
 <table style='white-space: pre-wrap;' border="1" class="dataframe">
   <tbody>
     <tr>
       <td>प्रथम सूचना रिपोर्ट संख्या</td>
-      <td></td>
     </tr>
     <tr>
       <td>तारीख</td>
-      <td></td>
     </tr>
     <tr>
       <td>धारा के अधीन</td>
-      <td></td>
     </tr>
     <tr>
       <td>पुलिस स्टेशन</td>
-      <td></td>
     </tr>
   </tbody>
 </table>
@@ -1896,12 +1966,10 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>पता</td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -1914,12 +1982,10 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>नाम</td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -1932,12 +1998,10 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>8.</td>
       <td>बीमा के  ब् यौरे</td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -1950,12 +2014,10 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>पालिसी की अवधि</td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -1968,11 +2030,9 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>मुत् यु संबंधी मामला</td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -1986,12 +2046,10 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>10.</td>
       <td>पिता का नाम</td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -2004,12 +2062,10 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>12.</td>
       <td>मृत् यु की तारीख</td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -2022,12 +2078,10 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>14.</td>
       <td>मृतक  की वैवाहिक प्रास् िथति</td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -2040,12 +2094,10 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>16.</td>
       <td>यदि मृतक  कार्यरत था तो नियोक् ता का नाम और पता</td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -2058,12 +2110,10 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>18.</td>
       <td>क् या  मृतक    आयकर  के   लिए  निर्धारिती  था    ?  यदि  हां,  तो  अंतिम  तीन  वर्षों  की &#10;आयकर विवरणी की प्रति फाइल करें ।</td>
-      <td></td>
       <td></td>
       <td>हां      नहीं</td>
       <td></td>
@@ -2072,7 +2122,6 @@
     <tr>
       <td>19.</td>
       <td>क् या मृतक  परिवार का इकलौता कमाने वाला था ?</td>
-      <td></td>
       <td></td>
       <td>हां      नहीं</td>
       <td></td>
@@ -2085,12 +2134,10 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>21.</td>
       <td>क् या पीड़ित ने अपने नियोक् ता से कोई मेडिक् लेम पालिसी से या किसी सरकारी नकद &#10;रहित  उपचार  योजना  से  या  सरकारी  बीमा  योजना  से  चिकित् सा  व् ययों  की  प्रतिपूर्ति &#10;की है ? यदि हां, तो ब् यौरे दें ।</td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -2103,20 +2150,17 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>नाम</td>
       <td>आयु/जन् म  तारीख</td>
-      <td></td>
       <td>लिंग</td>
       <td>संबध</td>
       <td>वैवाहिक प्रास्थित</td>
     </tr>
     <tr>
       <td>i.</td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -2130,11 +2174,9 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>iii.</td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -2152,10 +2194,6 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>v.</td>
@@ -2164,17 +2202,9 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>vi.</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -2188,29 +2218,17 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>नाम</td>
       <td>स&#10;ंपर्क  संख् या</td>
-      <td></td>
-      <td></td>
       <td>वतर्मान पता के  &#10;साथ स् थायी पता</td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
     </tr>
     <tr>
       <td>i.</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -2224,17 +2242,9 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>iii.</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -2248,10 +2258,6 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>v.</td>
@@ -2260,17 +2266,9 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>vi.</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -2284,29 +2282,17 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>बालक का नाम</td>
       <td>बालक के  स् कू ल और कक्षा के  ब् यौरे</td>
       <td></td>
-      <td></td>
-      <td></td>
       <td>वार्षिक &#10;स् कू ल &#10;फीस</td>
-      <td></td>
       <td>बालक का  &#10;प्राक्कथित &#10;व् यय</td>
-      <td></td>
     </tr>
     <tr>
       <td>i.</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -2320,17 +2306,9 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>iii.</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -2344,17 +2322,9 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>v.</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -2368,17 +2338,9 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>चोट संबंधी मामला</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -2392,18 +2354,10 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>26.</td>
       <td>पिता का नाम</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -2416,18 +2370,10 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>28.</td>
       <td>चोटिल का संपर्क  संख् या</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -2440,18 +2386,10 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>30.</td>
       <td>चोटिल का लिंग</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -2464,18 +2402,10 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>32.</td>
       <td>चोटिल का व् यवसाय</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -2488,18 +2418,10 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>34.</td>
       <td>चोटिल की आय</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -3594,25 +3516,22 @@
     </tr>
   </tbody>
 </table>
-<h4>प्ररूप-VIक पीड़ित(ओं) के अवयस्क बालकों से संबंधित पीड़ित का प्ररूप</h4>
+<h4>प्ररूप-VIक</h4>
+<h4>पीड़ित(ओं) के अवयस्क बालकों से संबंधित पीड़ित का प्ररूप</h4>
 <p>पीड़ित(ओं) द्वारा दुर्घटना के 60 दिनों के भीतर अन्वेषन अधिकारी को बाल कल्याण समिति और एसएलएसए को प्रति</p>
 <table style='white-space: pre-wrap;' border="1" class="dataframe">
   <tbody>
     <tr>
       <td>एफआईआर संख्या</td>
-      <td></td>
     </tr>
     <tr>
       <td>तारीख</td>
-      <td></td>
     </tr>
     <tr>
       <td>इस धारा के अधीन</td>
-      <td></td>
     </tr>
     <tr>
       <td>पुलिस स्टेशन</td>
-      <td></td>
     </tr>
   </tbody>
 </table>
@@ -4009,25 +3928,21 @@
 <p>1. अन्वेषण अधिकारी द्वारा प्ररूप VI और VIक को संबंधित बाल कल्याण समिति को यह पता लगाने के लिए भेजा जाना है कि क्या बालक को देखभाल और सुरक्षा की आवश्यकता है (सीएनसीपी)।</p>
 <p>2. प्ररूप VIक और VIख की प्रति राज्य विधिक सेवा प्राधिकरण (एसएलएसए) को भेजी जाएगी जिससे बालक/बालकों को उनके विधिक उपचार/अधिकार प्राप्त करने में सहायता करने के लिए एक वकील नियुक्त किया जा सके ।</p>
 <p>प्ररूप-VII</p>
-<p>विस्तृत दुर्घटना रिपोर्ट (डीएआर)</p>
+<h4>विस्तृत दुर्घटना रिपोर्ट (डीएआर)</h4>
 <p>दुर्घटना के 90 दिनों के भीतर अन्वेषण अधिकारी द्वारा दावा अधिकरण में पीड़ित(ओं), चालक, मालिक, बीमा कं पनी और एसएलएसए को प्रतिलिपि</p>
 <table style='white-space: pre-wrap;' border="1" class="dataframe">
   <tbody>
     <tr>
       <td>एफआईआर संख्या</td>
-      <td></td>
     </tr>
     <tr>
       <td>तारीख</td>
-      <td></td>
     </tr>
     <tr>
       <td>इस धारा के अधीन</td>
-      <td></td>
     </tr>
     <tr>
       <td>पुलिस स्टेशन</td>
-      <td></td>
     </tr>
   </tbody>
 </table>
@@ -4037,297 +3952,186 @@
       <td>1.</td>
       <td>दुर्घटना की तारीख</td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>2.</td>
       <td>दुर्घटना का समय</td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
     </tr>
     <tr>
       <td>3.</td>
       <td>दुर्घटना की जगह</td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>4.</td>
       <td>दुर्घटना की प्रकृति</td>
       <td>साधारण चोट गंभीर चोट संपत्ति की घातक क्षति /हानि कोई अन्य हानि/चोट</td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>5.</td>
       <td>स&#10;ंपत्ति की घातक क्षति/हानि</td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
     </tr>
     <tr>
       <td></td>
       <td>रजिस्ट्रीकरण संख्या</td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>निर्माण</td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
     </tr>
     <tr>
       <td></td>
       <td>मॉडल</td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>वाहन का प्रकार</td>
       <td>मोटर चालित दोपहिया ऑटो&#10;कार/जीप/टैक्सी साइकिल रिक्शा हाथ से खींची गई गाड़ी साइकिल&#10;टेम्पो/ट्रैक्टर ट्रक/लॉरी पशु द्वारा खींची गई गाड़ी बस&#10;भारी जोड़ वाला वाहन / ट्रॉली ज्ञात नहीं अन्य (निर्दिष्ट करें)</td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>वाहन उपयोग प्रकार</td>
       <td>निजी वाहन&#10;वाणिज्यिक वाहन माल और गाड़ी&#10;कचरे का ट्रक&#10;टैक्सी / किराए का वाहन लोक सेवा वाहन&#10;शैक्षिक संस्थान बस अन्य (निर्दिष्ट करें)</td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>6.</td>
       <td>टक्कर मारने वाले वाहन का चालक</td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
     </tr>
     <tr>
       <td></td>
       <td>नाम</td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>पिता का नाम</td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>मोबाइल नं.</td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
     </tr>
     <tr>
       <td></td>
       <td>पता</td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>ड्राइविंग लाइसेंस</td>
       <td>स्थायी शिक्षार्थी किशोर बिना लाइसेंस अन्य (निर्दिष्ट करें)</td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>ड्राइविंग लाइसेंस नंबर</td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
     </tr>
     <tr>
       <td></td>
       <td>लाइसेंस की वैधता</td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>लाइसेंसिंग प्राधिकारी</td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
     </tr>
     <tr>
       <td>7.</td>
       <td>टक्कर मारने वाले वाहन का मालिक</td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>नाम</td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
     </tr>
     <tr>
       <td></td>
       <td>पिता का नाम</td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>मोबाइल नं.</td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
     </tr>
     <tr>
       <td>8.</td>
       <td>पता टक्कर मारने वाले वाहन का बीमा विवरण पॉलिसी संख्या</td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>पॉलिसी संख्या</td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
     </tr>
     <tr>
       <td></td>
       <td>पॉलिसी की अवधि</td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>बीमा कंपनी का नाम</td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
     </tr>
     <tr>
       <td>9.</td>
       <td>क्या प्राधिकरण से लाइसेंस सत्यापित हो गया है। यदि हां, तो रिपोर्ट संलग्न करें यदि नहीं, तो कारण दें</td>
       <td>हाँ नहीं</td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>10.</td>
       <td>क्या ड्राइविंग लाइसेंस निलंबित/ रद्द किया गया यदि हां, तो विवरण दें</td>
       <td>हाँ नहीं</td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>11.</td>
       <td>क्या ड्राइवर दुर्घटना के दौरान घायल हुआ यदि हां, तो विवरण दें</td>
       <td>हाँ नहीं</td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>12.</td>
       <td>वाहन द्वारा संचालित था</td>
       <td>मालिक&#10;किराए का चालक अन्य (निर्दिष्ट करें)</td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>13.</td>
       <td>क्या चालक शराब/नशीले पदार्थ कि सेवन करके ड्राइविंग कर रहा था क्या निष्कर्ष वैज्ञानिक रिपोर्ट पर आधारित हैं। यदि हां, तो विवरण दें</td>
       <td>हाँ नहीं</td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>14.</td>
       <td>क्या दुर्घटना के समय ड्राइवर के पास मोबाइल था&#10;यदि हां, तो मोबाइल का विवरण दें</td>
       <td>हाँ नहीं</td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>मोबाइल नं.</td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
     </tr>
     <tr>
       <td></td>
       <td>आईएमईआई संख्या</td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>निर्माण और मॉडल</td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
     </tr>
     <tr>
       <td>15.</td>
       <td>क्या ड्राइवर इससे पहले मोटर दुर्घटना मामला (ओं) में सम्मिलित था यदि हाँ, तो मामला लंबित या एमएसीटी द्वारा निर्णय लिया गया? एफआईआर और एमएसीटी मामले का</td>
       <td>हाँ नहीं</td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
   </tbody>
 </table>
@@ -4339,16 +4143,10 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>16.</td>
       <td>वाणिज्यिक &#10;वाहन &#10;क&#10;े  &#10;मामले में</td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -4359,16 +4157,10 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>फिटनेस विवरण</td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -4379,18 +4171,12 @@
       <td></td>
       <td>हाँ                      नहीं</td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>18.</td>
       <td>क्या  मालिक  ने  बीमा &#10;क&#10;ं पनी  को  दुर्घटना  की &#10;स&#10;ूचना  दी  यदि  हां,  तो &#10;तारीख दें</td>
       <td></td>
       <td>हाँ                          नहीं</td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
     </tr>
     <tr>
@@ -4399,15 +4185,9 @@
       <td></td>
       <td>हाँ                          नहीं</td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>पीड़ित(ओं) का विवरण</td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -4419,15 +4199,9 @@
       <td></td>
       <td>पैदल यात्री/बाईस्टैंडर  &#10;साइकिल-सवार  &#10;दोपहिया  &#10;अन्य वाहन में &#10; अन्य (निर्दिष्ट करें)</td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>मृत्यु संबंधी मामला</td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -4439,16 +4213,10 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>22.</td>
       <td>मृतक की उम्र</td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -4459,16 +4227,10 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>24.</td>
       <td>मृतक के  विधिक प्रतिनिधियों का विवरण</td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -4479,15 +4241,9 @@
       <td>स&#10;ंबंध</td>
       <td></td>
       <td>आयु</td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>(i)</td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -4502,19 +4258,9 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>(iii)</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -4524,19 +4270,9 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>(v)</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -4546,20 +4282,10 @@
       <td>चोट संबंधी मामला</td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>25.</td>
       <td>घायल का नाम</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
     </tr>
@@ -4568,20 +4294,10 @@
       <td>आयु</td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>27.</td>
       <td>पेशा</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
     </tr>
@@ -4590,20 +4306,10 @@
       <td>चोट की प्रकृ ति</td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>साधारण</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
     </tr>
@@ -4612,20 +4318,10 @@
       <td>गंभीर</td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>29.</td>
       <td>चोट का विवरण</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
     </tr>
@@ -4634,20 +4330,10 @@
       <td>आरोपित किए गए अपराध</td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>भारतीय दंड संहिता, 1860</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
     </tr>
@@ -4656,31 +4342,16 @@
       <td>धारा 279</td>
       <td>सार्वजनिक रास्ते पर जल्दबाजी में गाड़ी &#10;चलाना या सवारी करना</td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>ख.</td>
       <td>धारा 337</td>
       <td>दूसरों के  जीवन या व्यक्तिगत सुरक्षा को खतरे &#10;में डालने वाले कृ त्य से चोट पहुँचाना</td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>ग.</td>
       <td>धारा 338</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
     </tr>
@@ -4689,20 +4360,10 @@
       <td>धारा 304 क</td>
       <td>लापरवाही से मौत का कारण</td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>ङ.</td>
       <td>कोई अन्य अपराध</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
     </tr>
@@ -4711,121 +4372,66 @@
       <td>मोटर वाहन अधिनियम, 1988</td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>क.</td>
       <td>धारा 3/181</td>
       <td></td>
-      <td></td>
       <td>बिना लाइसेंस के  गाड़ी चलाना</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>ख.</td>
       <td>धारा 4/181</td>
       <td></td>
-      <td></td>
       <td>अवयस्क द्वारा गाड़ी चलाना</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>ग.</td>
       <td>धारा 5/180</td>
       <td></td>
-      <td></td>
       <td>अनधिकृ त व्यक्ति को गाड़ी चलाने की &#10;अनुमति देना</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>घ.</td>
       <td>धारा 182</td>
       <td></td>
-      <td></td>
       <td>लाइसेंस से संबंधित अपराध</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>ङ</td>
       <td>धारा 56/192</td>
       <td></td>
-      <td></td>
       <td>फिटनेस के  बिना</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>च.</td>
       <td>धारा 66(1)/192क</td>
       <td></td>
-      <td></td>
       <td>बिना परामेट</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>छ.</td>
       <td>धारा 112/183(1)</td>
       <td></td>
-      <td></td>
       <td>तेज गति से गाड़ी चलाना</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>ज.</td>
       <td>धारा 113/194</td>
       <td></td>
-      <td></td>
       <td>ओवर लोडिंग</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>झ.</td>
       <td>धारा 119/184</td>
       <td></td>
-      <td></td>
       <td>लाल बत्ती को जंप करना</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>ञ.</td>
       <td>धारा 119/177</td>
       <td></td>
-      <td></td>
       <td>अनिवार्य संके तों का उल्लंघन (एक</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
   </tbody>
 </table>
@@ -4835,145 +4441,91 @@
       <td></td>
       <td></td>
       <td>तरफा रास्ता, कोई दायां मोड़ नहीं, कोई बांया मोड़ नहीं)</td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>ट.</td>
       <td>धारा 122/177</td>
       <td>अनुचित/अवरोधक पार्किंग</td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>ठ.</td>
       <td>धारा 146/196</td>
       <td>बीमा के बिना</td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>ड.</td>
       <td>धारा 177/आरआरआर 17(1)</td>
       <td>"एक तरफा रास्ता" का उल्लंघन</td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>ढ.</td>
       <td>धारा 194(1क) /आर आरआर291</td>
       <td>उच्च/लंबा भार उठाना</td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>ण.</td>
       <td>धारा 184/आरआरआर 6</td>
       <td>"नो ओवरटेकिंग" का उल्लंघन</td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>त.</td>
       <td>धारा177/सीएमवीआर 105</td>
       <td>सूर्यास्त के बाद प्रकाश के बिना</td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>थ.</td>
       <td>धारा 179</td>
       <td>आदेशों की अवज्ञा, सूचना की रुकावट और इंकार</td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>द.</td>
       <td>धारा 184</td>
       <td>खतरनाक तरीके से गाड़ी चलाना</td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>ध.</td>
       <td>धारा 184</td>
       <td>गाड़ी चलाते समय मोबाइल फोन का उपयोग करना</td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>न.</td>
       <td>धारा 185</td>
       <td>शराब/ड्रग्स का सेवन करके गाड़ी चलाना</td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>प.</td>
       <td>धारा 186</td>
       <td>गाड़ी चलाना जब मानसिक रूप से या शारीरिक रूप से गाड़ी चलाने के लिए अयोग्य हो</td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>फ.</td>
       <td>धारा 187</td>
       <td>धारा 132(1)(क), 133 और 134 का उल्लंघन</td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>ब.</td>
       <td>धारा 190</td>
       <td>असुरक्षित दशा में वाहन का प्रयोग</td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>भ.</td>
       <td>धारा 194क</td>
       <td>अधिकृत से अधिक यात्रियों को ले जाना</td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>म.</td>
       <td>धारा 194ख/सीएमवीआर |138(3)</td>
       <td>बिना सुरक्षा बेल्ट के गाड़ी चलाना</td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>य.</td>
       <td>धारा 194ग</td>
       <td>मोटरसाइकिल चलाने वाले और पीछे बैठने वाले के लिए सुरक्षा उपायों के उल्लंघन के लिए शास्ति</td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>क.क</td>
       <td>धारा 194घ</td>
       <td>सुरक्षात्मक हैलमेट नहीं पहनने पर</td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
   </tbody>
 </table>
@@ -4985,17 +4537,11 @@
       <td>आपातकालीन वाहनों को गुजरने की &#10;अनुमति देने में विफलता</td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>ग.ग</td>
       <td>धारा 194च</td>
       <td>हॉर्न का अनावश्यक रूप से उपयोग &#10;करना जहां वह निषिद्ध</td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
     </tr>
@@ -5005,9 +4551,6 @@
       <td>बिना प्राधिकार के  वाहन ले जाना</td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>ङ(ङ)</td>
@@ -5015,16 +4558,10 @@
       <td>किशोरों द्वारा किए गए अपराध</td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>च(च)</td>
       <td>कोई अन्य अपराध</td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -5035,16 +4572,10 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>32.</td>
       <td>दावा अधिकरण  से अपेक्षित दिशा-निर्देश(ओं)</td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -5055,16 +4586,10 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>ii</td>
       <td>टक्कर &#10;मारने &#10;वाले &#10;वाहन &#10;क&#10;े  &#10;मालिक &#10;ने &#10;पत्र &#10;(पत्रों) &#10;तारीख..................के   बावजूद  [प्रतिलिपि  संलग्न]  प्ररूप-IV  प्रस्तुत &#10;नहीं किया है/ अधूरा प्रस्तुत किया है। मालिक को 15 दिनों के  भीतर &#10;अधिकरण के  समक्ष प्ररूप-IV प्रस्तुत करने के  लिए निर्देशित किया जा &#10;सकता है।</td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -5075,16 +4600,10 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>iv</td>
       <td>रजिस्ट्रीकरण &#10;प्राधिकरण &#10;न&#10; &#10;पत्र(पत्रों) &#10;तारीख &#10;................. &#10;[प्रतिलिपि  संलग्न]  के   बावजूद  सत्यापन &#10;रिपोर्ट  नहीं &#10;दी &#10;है। &#10;|रजिस्ट्रीकरण  प्राधिकरण  को  15  दिनों  के   भीतर  इस  अधिकरण    के  &#10;समक्ष सत्यापन रिपोर्ट सीधे प्रस्तुत करने को निर्देशित किया जाए।</td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -5095,16 +4614,10 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>33.</td>
       <td>स&#10;ंलग्न किए जाने वाले दस्तावेज</td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -5115,16 +4628,10 @@
       <td></td>
       <td>संलग्न</td>
       <td>संलग्न नहीं</td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>i</td>
       <td>एफआईआर</td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -5135,16 +4642,10 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>iii</td>
       <td>प्ररूप-II - पीड़ित(ओं) के  अधिकार और फ्लो &#10;चार्ट</td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -5156,254 +4657,114 @@
     <tr>
       <td>iv</td>
       <td>प्ररूप- III - जमा किए गए दस्तावेजों के साथ चालक का प्ररूप</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>v</td>
       <td>प्ररूप- IV - जमा किए गए दस्तावेजों के साथ मालिक का प्ररूप</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>vi</td>
       <td>प्ररूप-V - दस्तावेजों के साथ अंतरिम दुर्घटना रिपोर्ट (आईएआर) प्रस्तुत किया गया</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>vii</td>
       <td>प्ररूप-VI- दस्तावेजों के साथ पीड़ित का प्ररूप प्रस्तुत किया गया</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>viii</td>
       <td>प्ररूप-VIक - दस्तावेजों सहित पीड़ित के अवयस्क बालकों का विवरण प्रस्तुत किया गया</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>ix</td>
       <td>प्ररूप-VII- विस्तृत दुर्घटना रिपोर्ट (डीएआर)</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>x</td>
       <td>प्ररूप-VIII - साइट योजना</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>xi</td>
       <td>प्ररूप-IX - यांत्रिक निरीक्षण प्रतिवेदन</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>xii</td>
       <td>प्ररूप-X - सत्यापन रिपोर्ट</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>xiii</td>
       <td>प्ररूप-XI - दस्तावेजों के साथ बीमा प्ररूप प्रस्तुत किया गया</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>xiv</td>
       <td>सभी कोणों से दुर्घटना के दृश्य की तस्वीरें</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>xv</td>
       <td>सभी कोणों से दुर्घटना में सम्मिलित वाहनों की तस्वीरें</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>xvi.</td>
       <td>दुर्घटना का सीसीटीवी फुटेज</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>xvii.</td>
       <td>दंड प्रक्रिया संहिता,1973 (1974 का 2) की धारा 173 सीआरपीसी के अधीन रिपोर्ट</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>xviii.</td>
       <td>मोटर वाहन अधिनियम की धारा 133 के अधीन नोटिस की प्रति</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>मौत का मामला</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>xix.</td>
       <td>शव परीक्षण रिपोर्ट</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>चोट का मामला</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>xx.</td>
       <td>मेडिको लीगल केस (एमएलसी) प्रपत्र</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>xxi.</td>
       <td>घायल की बहुकोणीय तस्वीरें</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>अन्य दस्तावेज</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>xxii.</td>
       <td>चालक से संबंधित सुसंगत सूचना/दस्तावेज की मांग करते हुए अन्वेषण अधिकारी का पत्र (पत्रों)</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>xxiii.</td>
       <td>मालिक से संबंधित सुसंगत सूचना/दस्तावेज की मांग करते हुण जांच अधिकारी का पत्र</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>(पत्रों)</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>xxiv.</td>
       <td>बीमा कंपनी से संबंधित सुसंगत सूचना/दस्तावेज की मांग करते हए अन्वेषण अधिकारी का पत्र (पत्रों)</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>xxv.</td>
       <td>पीड़ित (पीड़ितों) से संबंधित सुसंगत सूचना/दस्तावेज की मांग करते हुए अन्वेषण अधिकारी का पत्र (पत्रों)</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>xxvi.</td>
       <td>रजिस्ट्रीकरण प्राधिकारियों से संबंधित सुसंगत सूचना/दस्तावेज की मांग करते हुए अन्वेषण अधिकारी का पत्र (पत्रों)</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>xxvii.</td>
       <td>अस्पताल से संबंधित सुसंगत सूचना/दस्तावेज की मांग करते हुए अन्वेषण अधिकारी का पत्र (पत्रों)</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
   </tbody>
 </table>
@@ -5428,19 +4789,15 @@
   <tbody>
     <tr>
       <td>एफआईआर</td>
-      <td></td>
     </tr>
     <tr>
       <td>तारीख</td>
-      <td></td>
     </tr>
     <tr>
       <td>धारा के अधीन</td>
-      <td></td>
     </tr>
     <tr>
       <td>पुलिस थाना</td>
-      <td></td>
     </tr>
   </tbody>
 </table>
@@ -5673,15 +5030,12 @@
   <tbody>
     <tr>
       <td>एफआईआर</td>
-      <td></td>
     </tr>
     <tr>
       <td>तारीख</td>
-      <td></td>
     </tr>
     <tr>
       <td>धारा के अधीन पुलिस थाना</td>
-      <td></td>
     </tr>
   </tbody>
 </table>
@@ -6268,24 +5622,22 @@
 <p>1.वाहन का फोटो संलग्न किए जाने वाले इमेज/वीडियो:</p>
 <p>1. वाहन का मुख्य विश्राम स्थल</p>
 <p>2. वाहन को नुकसान</p>
-<p>3. संपत्ति को नुकसान Motor Vehicle Inspector Date : _________________ प्ररुप- X<span class="header-text">67</span><span class="header-text">[भाग II—खण्ड <sup id="fnref-67-3"><a href="#fn-67-3">3</a></sup>(i)] भारत का राजपत्र : असाधारण</span> सत्यापन रिपोर्ट यान डेटाबेस पर उपलब्ध जानकारी के माध्यम से दुर्घटना के 90 दिनों के भीतर डीएआर के साथ दावा न्यायाधिकरण के अन्वेषण अधिकारी द्वारा</p>
+<p>3. संपत्ति को नुकसान Motor Vehicle Inspector Date : _________________ प्ररुप- X<span class="header-text">67</span><span class="header-text">[भाग II—खण्ड <sup id="fnref-67-3"><a href="#fn-67-3">3</a></sup>(i)] भारत का राजपत्र : असाधारण</span></p>
+<h4>सत्यापन रिपोर्ट</h4>
+<p>यान डेटाबेस पर उपलब्ध जानकारी के माध्यम से दुर्घटना के 90 दिनों के भीतर डीएआर के साथ दावा न्यायाधिकरण के अन्वेषण अधिकारी द्वारा</p>
 <table style='white-space: pre-wrap;' border="1" class="dataframe">
   <tbody>
     <tr>
       <td>एफआईआर संख्या</td>
-      <td></td>
     </tr>
     <tr>
       <td>तारीख</td>
-      <td></td>
     </tr>
     <tr>
       <td>धारा के अधीन</td>
-      <td></td>
     </tr>
     <tr>
       <td>पुलिस स्टेशन</td>
-      <td></td>
     </tr>
   </tbody>
 </table>
@@ -6388,25 +5740,21 @@
     </tr>
   </tbody>
 </table>
-<p>पी.आई.एस./ कर्मचारी सं . : _________ दूरभाष सं. : _________________ पीएस : _________ तारीख : _________ प्ररुप-XI बीमा प्ररुप<span class="header-text">68   THE GAZETTE OF INDIA : EXTRAORDINARY     [PART II—SEC. 3(i)]</span></p>
+<p>एस.एच.ओ./आई.ओ. पी.आई.एस./ कर्मचारी सं . : _________ दूरभाष सं. : _________________ पीएस : _________ तारीख : _________ प्ररुप-XI बीमा प्ररुप<span class="header-text">68   THE GAZETTE OF INDIA : EXTRAORDINARY     [PART II—SEC. 3(i)]</span></p>
 <p>बीमा कं पनी के अभिहित अधिकारी द्वारा दावा अधिकरण में डीएआर की प्राप्ति के 30 दिनों के भीतर</p>
 <table style='white-space: pre-wrap;' border="1" class="dataframe">
   <tbody>
     <tr>
       <td>एफआईआर संख्या</td>
-      <td></td>
     </tr>
     <tr>
       <td>तारीख</td>
-      <td></td>
     </tr>
     <tr>
       <td>धारा के अधीन</td>
-      <td></td>
     </tr>
     <tr>
       <td>पुलिस स्टेशन</td>
-      <td></td>
     </tr>
   </tbody>
 </table>
@@ -6916,32 +6264,26 @@
     <tr>
       <td></td>
       <td>जीवन की सुविधाओं की हानि</td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>कुरूपता</td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>शादी की संभावनाओं की हानि</td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>कमाई की हानि, असुविधा, कठिनाई, निराशा, हताशा, मानसिक तनाव, भविष्य के जीवन में निराशा और दुख आदि</td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>कुल प्रतिकर</td>
-      <td></td>
     </tr>
     <tr>
       <td>31.</td>
       <td>यदि बीमा कं पनी प्रकटन भुगतान करने के  लिए दायित्व स्वीकार नहीं करती है, तो उन आधारों का &#10;प्रतिकर करें जिन पर बीमा कं पनी दावा करना चाहती है:</td>
-      <td></td>
     </tr>
   </tbody>
 </table>
@@ -6953,7 +6295,8 @@
 <span class="header-text">[भाग II—खण्ड <sup id="fnref-71-3"><a href="#fn-71-3">3</a></sup>(i)] भारत का राजपत्र : असाधारण</span>
 <p>सत्यापन:</p>
 <p>_________ के इस ______ दिन पर __________ पर सत्यापित किया गया कि उपरोक्त रिपोर्ट की सामग्री सत्य और सही है। मैं प्रतिकर की गणना के सिद्धांतों से सुपरिचित हूं और प्रतिकर की गणना के लिए उन्हें अनुप्रयुक्त किया है ।</p>
-<p>अभिहित अधिकारी 1. सर्वेक्षक/अन्वेषक की रिपोर्ट प्ररुप-XII <u>पीड़ित प्रभाव रिपोर्</u>ट</p>
+<p>अभिहित अधिकारी 1. सर्वेक्षक/अन्वेषक की रिपोर्ट प्ररुप-XII</p>
+<h4>पीड़ित प्रभाव रिपोर्ट</h4>
 <p>राज्य विधिक सेवा प्राधिकरण द्वारा संबंधित दांडिक न्यायालय को दोषसिद्धि के 30 दिनों के भीतर और सजा के समय विचार किया जाना चाहिए</p>
 <table style='white-space: pre-wrap;' border="1" class="dataframe">
   <tbody>
@@ -7249,82 +6592,66 @@
     <tr>
       <td>(iv)</td>
       <td>निर्भरता का मासिक हानि [(ए+बी) - सी = डी]</td>
-      <td></td>
     </tr>
     <tr>
       <td>(v)</td>
       <td>निर्भरता की वार्षिक हानि (डी x 12)</td>
-      <td></td>
     </tr>
     <tr>
       <td>(vi)</td>
       <td>गुणक (ई)</td>
-      <td></td>
     </tr>
     <tr>
       <td>(vii)</td>
       <td>निर्भरता की कुल हानि (डी x 12 x ई = एफ)</td>
-      <td></td>
     </tr>
     <tr>
       <td>(viii)</td>
       <td>चिकित्सा के खर्चे</td>
-      <td></td>
     </tr>
     <tr>
       <td>(ix)</td>
       <td>अंतिम संस्कार का ख़र्च</td>
-      <td></td>
     </tr>
     <tr>
       <td>(x)</td>
       <td>कोई अन्य आर्थिक हानि/क्षति</td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>ग&#10;र&#10;ै&#10;-आर्थिक हानि:</td>
-      <td></td>
     </tr>
     <tr>
       <td>(xi)</td>
-      <td></td>
       <td></td>
     </tr>
     <tr>
       <td></td>
       <td>सहजीविता की हानि</td>
-      <td></td>
     </tr>
     <tr>
       <td>(xii)</td>
       <td>प्यार और स्नेह की हानि</td>
-      <td></td>
     </tr>
     <tr>
       <td>(xiii)</td>
       <td>संपत्ति की हानि</td>
-      <td></td>
     </tr>
     <tr>
       <td>(xiv)</td>
       <td>भावनात्मक हानि/आघात, मानसिक और शारीरिक आघात आदि</td>
-      <td></td>
     </tr>
     <tr>
       <td>(xv)</td>
       <td>अभिघातजन्य तनाव विकार (चिंता, अवसाद, शत्रुता, अनिद्रा, आत्म-विनाशकारी व्यवहार, बुरे सपने, आंदोलन, सामाजिक अलगाव, आदि) आतंक विकार या भय (ए) जो मृतक पीड़ित की घटना / मृत्यु से उत्पन्न हुआ।</td>
-      <td></td>
     </tr>
     <tr>
       <td>(xvi)</td>
       <td>कोई अन्य गैर-आर्थिक हानि/क्षति</td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>हुई कुल हानि</td>
-      <td></td>
     </tr>
   </tbody>
 </table>
@@ -7390,12 +6717,10 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>30.</td>
       <td>घायल का किया गया चिकित्सा उपचार</td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -7408,7 +6733,6 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>32.</td>
@@ -7417,12 +6741,10 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>33.</td>
       <td>क्या कोई स्थायी विकलांगता है? यदि हां, तो विवरण दें</td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -7435,12 +6757,10 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>35.</td>
       <td>घायल के  परिवार/आश्रितों का विवरण:</td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -7451,13 +6771,11 @@
       <td>नाम</td>
       <td></td>
       <td>आयु</td>
-      <td></td>
       <td>लिंग</td>
       <td>संबंध</td>
     </tr>
     <tr>
       <td>(i)</td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -7471,11 +6789,9 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>(iii)</td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -7489,7 +6805,6 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>(v)</td>
@@ -7498,11 +6813,9 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>(vi)</td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -7516,11 +6829,9 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>आर्थिक हानि:</td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -7534,12 +6845,10 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>(ii)</td>
       <td>यदि  उपचार  अभी  भी  जारी  है,  तो  भविष्य  के  &#10;उपचार पर होने वाले संभावित व्यय का अनुमान &#10;द&#10;ें</td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -7552,12 +6861,10 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>(iv)</td>
       <td>कोई अन्य हानि जिसके  लिए घायल को उसके  शेष &#10;जीवन के  लिए किसी विशेष उपचार या सहायता &#10;की आवश्यकता हो सकती है</td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -7570,11 +6877,9 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>(vi)</td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -7588,7 +6893,6 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
   </tbody>
 </table>
@@ -7597,67 +6901,54 @@
     <tr>
       <td></td>
       <td>प्रतिशत</td>
-      <td></td>
     </tr>
     <tr>
       <td>(vii)</td>
       <td>भविष्य की आय का हानि - (आय x% अर्जन क्षमता x गुणक)</td>
-      <td></td>
     </tr>
     <tr>
       <td>(viii)</td>
       <td>कोई अन्य आर्थिक हानि/क्षति</td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>गैर-&#10;आ&#10;ि&#10;थ&#10;क&#10;र्&#10; &#10;ह&#10;ा&#10;ि&#10;न&#10;:</td>
-      <td></td>
     </tr>
     <tr>
       <td>(i)</td>
       <td>दर्द और पीड़ा</td>
-      <td></td>
     </tr>
     <tr>
       <td>(ii)</td>
       <td>जीवन की सुख-सुविधाओं की हानि, असुविधा, कठिनाई, निराशा, हताशा, मानसिक तनाव, भावी जीवन में निराशा और दुःख आदि।</td>
-      <td></td>
     </tr>
     <tr>
       <td>(iii)</td>
       <td>अभिघातजन्य तनाव विकार (चिंता, अवसाद, शत्रुता, अनिद्रा, आत्म-विनाशकारी व्यवहार, बुरे सपने, आंदोलन, सामाजिक अलगाव, आदि) आतंक विकार या भय (ए) जो घटना से शुरू हुआ।</td>
-      <td></td>
     </tr>
     <tr>
       <td>(iv)</td>
       <td>भावनात्मक हानि/आघात, मानसिक और शारीरिक आघात आदि।</td>
-      <td></td>
     </tr>
     <tr>
       <td>(v)</td>
       <td>कुरूपता</td>
-      <td></td>
     </tr>
     <tr>
       <td>(vi)</td>
       <td>शादी की संभावनाओं की हानि</td>
-      <td></td>
     </tr>
     <tr>
       <td>(vii)</td>
       <td>प्रतिष्ठा की हानि</td>
-      <td></td>
     </tr>
     <tr>
       <td>(viii)</td>
       <td>कोई अन्य गैर-आर्थिक हानि/क्षति</td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>कुल हुई हानि</td>
-      <td></td>
     </tr>
   </tbody>
 </table>
@@ -8103,7 +7394,9 @@
 <p>5. विकलांगता प्रमाण पत्र (यदि उपलब्ध हो)<span class="header-text">80   THE GAZETTE OF INDIA : EXTRAORDINARY     [PART II—SEC. 3(i)]</span></p>
 <p>6. काम से अनुपस्थिति का प्रमाण जहां क्षति के कारण आय की हानि का दावा किया जा रहा है, जो कि क) नियोक्ता से प्रमाण पत्र; ख) उपस्थिति रजिस्टर से उद्धरण के रूप में हो सके गा ।</p>
 <p>7. नियोक्ता द्वारा या मेडिक्लेम पॉलिसी के अधीन चिकित्सा व्यय की प्रतिपूर्ति का प्रमाण , यदि लिया गया हो</p>
-<p>8. सुसंगत पाया गया कोई अन्य दस्तावेज प्ररुप-XIII मोटर दुर्घटना दावा ट्रिब्यूनल के समक्ष ……………………… … .याचिकाकर्ता बनाम ……………………… … ..प्रतिवादी <u>मृत्यु के मामलों में पक्षकारों द्वारा फाइल की जाने वाली लिखित प्रस्तुतियों का प्रारू</u>प</p>
+<p>8. सुसंगत पाया गया कोई अन्य दस्तावेज प्ररुप-XIII</p>
+<h4>मोटर दुर्घटना दावा ट्रिब्यूनल के समक्ष</h4>
+<p>……………………… … .याचिकाकर्ता बनाम ……………………… … ..प्रतिवादी <u>मृत्यु के मामलों में पक्षकारों द्वारा फाइल की जाने वाली लिखित प्रस्तुतियों का प्रारू</u>प</p>
 <p>1. दुर्घटना की तारीख …………………………………………………</p>
 <p>2. मृतक का नाम…………………………………………………………</p>
 <p>3. मृतक की आयु …………………………………………………</p>
@@ -8253,7 +7546,8 @@
 
 <span class="header-text">81</span>
 <span class="header-text">[भाग II—खण्ड <sup id="fnref-81-3"><a href="#fn-81-3">3</a></sup>(i)] भारत का राजपत्र : असाधारण</span>
-<h4>प्ररुप- XIV मोटर दुर्घटना दावा अधिकरण के समक्ष</h4>
+<h4>प्ररुप- XIV</h4>
+<h4>मोटर दुर्घटना दावा अधिकरण के समक्ष</h4>
 <p>……………………… … .याचिकाकर्ता बनाम ……………………… … ..प्रतिवादी <u>क्षति के मामलों में पक्षकारों द्वारा दायर की जाने वाली लिखित प्रस्तुतियों का प्रारू</u>प</p>
 <p>1. दुर्घटना की तारीख ……………………………………………………………..…</p>
 <p>2. घायल का नाम …………………………………………………………</p>
@@ -8531,72 +7825,58 @@
     <tr>
       <td>14.</td>
       <td>चिकित्सा व्यय (जी)</td>
-      <td></td>
     </tr>
     <tr>
       <td>15.</td>
       <td>संघ के हानि के लिए प्रतिकर (एच)</td>
-      <td></td>
     </tr>
     <tr>
       <td>16.</td>
-      <td></td>
       <td></td>
     </tr>
     <tr>
       <td></td>
       <td>सहजीविता की हानि के लिए प्रतिकर (आई)</td>
-      <td></td>
     </tr>
     <tr>
       <td>17.</td>
       <td>संपत्ति की हानि के लिए प्रतिकर (जे)</td>
-      <td></td>
     </tr>
     <tr>
       <td>18.</td>
       <td>अंतिम संस्कार खर्च के लिए प्रतिकर (के)</td>
-      <td></td>
     </tr>
     <tr>
       <td>19.</td>
       <td>कुल प्रतिकर (एफ + जी + एच + आई + जे + के = एल)</td>
-      <td></td>
     </tr>
     <tr>
       <td>20.</td>
       <td>अधिनिर्णीत की गई ब्याज दर</td>
-      <td></td>
     </tr>
     <tr>
       <td>21.</td>
       <td>अधिनिर्णय की तारीख तक ब्याज की रकम (एम)</td>
-      <td></td>
     </tr>
     <tr>
       <td>22.</td>
       <td>ब्याज सहित कुल रकम (एल+एम)</td>
-      <td></td>
     </tr>
     <tr>
       <td>23.</td>
       <td>जारी की गई अधिनिर्णीत रकम</td>
-      <td></td>
     </tr>
     <tr>
       <td>24.</td>
       <td>एफडीआर में रखी अधिनिर्णीत रकम</td>
-      <td></td>
     </tr>
     <tr>
       <td>25.</td>
       <td>दावेदार (ओं) को अधिनिर्णीत रकम के वितरण का ढंग</td>
-      <td></td>
     </tr>
     <tr>
       <td>26.</td>
       <td>अधिनिर्णय के अनुपालन के लिए अगली तारीख</td>
-      <td></td>
     </tr>
   </tbody>
 </table>
@@ -8784,102 +8064,82 @@
     <tr>
       <td>1.</td>
       <td>दुर्घटना की तारीख</td>
-      <td></td>
     </tr>
     <tr>
       <td>2.</td>
       <td>प्ररुप- I फाइल करने की तारीख - पहली दुर्घटना रिपोर्ट (एफएआर)</td>
-      <td></td>
     </tr>
     <tr>
       <td>3.</td>
       <td>पीड़ित(ओं) को प्ररुप- II के वितरण की तारीख</td>
-      <td></td>
     </tr>
     <tr>
       <td>4.</td>
       <td>चालक से प्ररुप-III प्राप्त करने की तारीख</td>
-      <td></td>
     </tr>
     <tr>
       <td>5.</td>
       <td>स्वामी से प्ररुप- IV प्राप्त करने की तारीख</td>
-      <td></td>
     </tr>
     <tr>
       <td>6.</td>
       <td>प्ररुप-V-अंतरिम दुर्घटना रिपोर्ट (आईएआर) फाइल करने की तारीख</td>
-      <td></td>
     </tr>
     <tr>
       <td>7.</td>
       <td>पीड़ितों से प्ररुप- VI और प्ररुप-VIए प्राप्त करने की तारीख</td>
-      <td></td>
     </tr>
     <tr>
       <td>8.</td>
       <td>प्ररुप-VII फाइल करने की तारीख - विस्तृत दुर्घटना रिपोर्ट (डीएआर)</td>
-      <td></td>
     </tr>
     <tr>
       <td>9.</td>
       <td>क्या अन्वेषण अधिकारी की ओर से कोई देरी या कमी थी? यदि हां, तो क्या कोई कार्रवाई/निदेश अपेक्षित है?</td>
-      <td></td>
     </tr>
     <tr>
       <td>10.</td>
       <td>बीमा कंपनी द्वारा नामित अधिकारी की नियुक्ति की तारीख</td>
-      <td></td>
     </tr>
     <tr>
       <td>11.</td>
       <td>क्या बीमा कंपनी के अभिहित अधिकारी ने डीएआर के 30 दिनों के भीतर अपनी रिपोर्ट प्रस्तुत की?</td>
-      <td></td>
     </tr>
     <tr>
       <td>12.</td>
       <td>क्या बीमा कंपनी के अभिहित अधिकारी की ओर से कोई विलंब या कमी थी? यदि हां, तो क्या कोई कार्रवाई/निदेश अपेक्षित है?</td>
-      <td></td>
     </tr>
     <tr>
       <td>13.</td>
       <td>बीमा कंपनी के प्रस्ताव पर दावेदार (ओं) की प्रतिक्रिया की तारीख</td>
-      <td></td>
     </tr>
     <tr>
       <td>14.</td>
       <td>अधिनिर्णय की तारीख</td>
-      <td></td>
     </tr>
     <tr>
       <td>15.</td>
       <td>क्या दावेदार (ओं) को उनके निवास स्थान के पास बचत बैंक खाता खोलने के लिए निदेशित किया गया था?</td>
-      <td></td>
     </tr>
     <tr>
       <td>16.</td>
       <td>आदेश की तारीख जिसके द्वारा दावेदार (ओं) को अपने निवास स्थान के पास बचत बैंक खाता खोलने और पैन कार्ड और आधार कार्ड प्रस्तुत करने का निदेश दिया गया था और बैंक को दावेदार को कोई चेक बुक / डेबिट कार्ड जारी नहीं करने का निदेश दिया गया था और पासबुक पर इस आशय का पृष्ठांकन करें</td>
-      <td></td>
     </tr>
     <tr>
       <td>17.</td>
       <td>जिस तारीख को दावेदार (ओं) ने अपने निवास स्थान के पास अपने बचत बैंक खाते की पासबुक, पृष्ठांकन सहित, पैन कार्ड और आधार कार्ड के साथ प्रस्तुत की?</td>
-      <td></td>
     </tr>
     <tr>
       <td>18.</td>
       <td>दावेदार (ओं) का स्थायी आवासीय पता</td>
-      <td></td>
     </tr>
     <tr>
       <td>19.</td>
       <td>क्या दावेदार (ओं) का बचत बैंक खाता उसके निवास स्थान के निकट है?</td>
-      <td></td>
     </tr>
     <tr>
       <td>20.</td>
       <td>क्या दावेदार (ओं) की वित्तीय स्थिति का पता लगाने के लिए अधिनिर्णय पारित करते समय उनकी जांच की गई थी?</td>
-      <td></td>
     </tr>
   </tbody>
 </table>
@@ -8893,86 +8153,71 @@
     <tr>
       <td>तारीख                    रजिस्टर की पृष् ठ संख्या</td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>क्र. सं.</td>
       <td>विशिष्टियां</td>
-      <td></td>
     </tr>
     <tr>
       <td>1.</td>
       <td>अधिनिर्णय की तारीख</td>
-      <td></td>
     </tr>
     <tr>
       <td>2.</td>
       <td>मामला संख्या</td>
-      <td></td>
     </tr>
     <tr>
       <td>3.</td>
       <td>मामले का शीर्षक</td>
-      <td></td>
     </tr>
     <tr>
       <td>4.</td>
       <td>अधिनिर्णीत रकम</td>
-      <td></td>
     </tr>
     <tr>
       <td>5.</td>
       <td>जमाकर्ता द्वारा दावेदार (दावेदार (ओं)) को जमा करने की सूचना की तारीख</td>
-      <td></td>
     </tr>
     <tr>
       <td>6.</td>
       <td>अधिकरण द्वारा दावेदार (दावेदार (ओं)) को जमा करने की सूचना की तारीख</td>
-      <td></td>
     </tr>
     <tr>
       <td>7.</td>
       <td>जमा की सूचना की तारीख तक ब्याज की रकम</td>
-      <td></td>
     </tr>
     <tr>
       <td>8.</td>
       <td>जमा करने की तारीख के साथ जमा की गई रकम</td>
-      <td></td>
     </tr>
     <tr>
       <td>9.</td>
       <td>जमा की सूचना की तारीख तक ब्याज की रकम</td>
-      <td></td>
     </tr>
     <tr>
       <td>10.</td>
       <td>क्या संपूर्ण अधिनिर्णीत रकम और ब्याज जमा किया गया है। यदि नहीं, तो बकाया अधिनिर्णीत रकम/ब्याज शेष</td>
-      <td></td>
     </tr>
     <tr>
       <td>11.</td>
       <td>अधिनिर्णीत ब्याज की शेष रकम को वसूलने के लिए की गई कार्रवाई</td>
-      <td></td>
     </tr>
     <tr>
       <td>12.</td>
       <td>दावेदार (ओं) को अधिनिर्णीत रकम जारी करने की तारीख</td>
-      <td></td>
     </tr>
     <tr>
       <td>13.</td>
       <td>अधिनिर्णित रकम जारी करने का मोड : (चेक पर किए गए पृष्ठांकन का विवरण दें)</td>
-      <td></td>
     </tr>
     <tr>
       <td>14.</td>
       <td>टिप्पणियां</td>
-      <td></td>
     </tr>
   </tbody>
 </table>
-<h4>प्रपत्र - XIX <u>मोटर दुर्घटना दावा वार्षिकी जमा (एमएसीएडी) स्की</u>म</h4>
+<h4>प्रपत्र - XIX</h4>
+<h4>मोटर दुर्घटना दावा वार्षिकी जमा (एमएसीएडी) स्कीम</h4>
 <table style='white-space: pre-wrap;' border="1" class="dataframe">
   <tbody>
     <tr>
@@ -9443,7 +8688,8 @@
   </tbody>
 </table>
 <p>[फा. सं. आरटी-11036/64/2019-एमवीएल (भाग 3)] अमित वरदान, संयुक्त सचिव नोट : मूल नियम भारत के राजपत्र ,असाधारण ,भाग (II) ,खंड 3 , उप खंड (i) में अधिसूचना संख्या सा .का .नि . 590(अ), तारीख 02 जून ,1989 द्वारा प्रकाशित किए गए थे और अधिसूचना संख्या सा.का.नि ..161.. (अ), तारीख 25 फरवरी., 2022 द्वारा अंतिम संशोधन किए गए थे।</p>
-<h4><b>MINISTRY OF ROAD TRANSPORT AND HIGHWAYS NOTIFICATION</b></h4>
+<h4>MINISTRY OF ROAD TRANSPORT AND HIGHWAYS</h4>
+<h4>NOTIFICATION</h4>
 <h4>New Delhi, the 25th February, 2022</h4>
 <p><b>G.S.R 164(E).—</b>Whereas the draft rules further to amend the Central Motor Vehicles Rules, 1989, were published, as required under sub-section (1) of section 212 of the Motor Vehicles Act, 1988 (59 of 1988), vide notification of the Government of India in the Ministry of Road Transport and Highways, number G.S.R. 528 (E), dated the 2nd August, 2021 in the Gazette of India, Extraordinary, Part-II, Section 3, Sub-section (i) inviting objections and suggestions from affected persons before the expiry of the period of thirty days from the date on which copies of the Gazette containing the said notification were made available to public;</p>
 <p>And, whereas, copies of the said Gazette notification were made available to the public on the 3rd August, 2021;</p>
@@ -9478,7 +8724,9 @@
 <p>(iii) in serial number 12, after the words "Route Permit particulars", the following words shall be inserted, namely: -</p>
 <p>"or, Licence of use particulars".</p>
 <p>6. In the said rules, after Annexure XII, the following Annexure shall be inserted, namely: -</p>
-<h4><b>"ANNEXURE XIII [See rule 150A] PROCEDURE FOR INVESTIGATION OF MOTOR VEHICLE ACCIDENTS</b></h4>
+<h4>"ANNEXURE XIII</h4>
+<h4>[See rule 150A]</h4>
+<h4>PROCEDURE FOR INVESTIGATION OF MOTOR VEHICLE ACCIDENTS</h4>
 <p>1. <u>Investigation of road accident cases by the Police</u></p>
 <p>Immediately on receipt of the information of a road accident, the Investigating Officer of Police shall inspect the site of accident, take photographs / videos of scene of the accident and the vehicle(s) involved in the accident and prepare a site plan, drawn to scale, as to indicate the layout and width, etc., of the road(s) or place (s), as the case may be, the position of vehicle(s), and person(s) involved, and such other facts as may be relevant. In injury cases, the Investigating Officer shall also take the photographs of the injured in the hospital. The Investigating Officer shall conduct spot enquiry by examining the eyewitnesses/bystanders.</p>
 <p>2. <u>Intimation of accident to the Claims Tribunal and Insurance Company within forty-eight (48) hours</u></p>
@@ -9575,7 +8823,9 @@
 <p>The record of the awards passed by the Claims Tribunals shall be maintained in a chronological order according to the date of the award in such a manner that it is easy for the litigants/lawyers to ascertain whether the compensation has been received or not. The format of the record of the awards shall be in Form-XVIII.</p>
 <p>42. Victim Impact Report (VIR) to be filed by State Legal Services Authority before the concerned criminal <u>court</u></p>
 <p>After the conviction of the driver in the criminal case, the concerned criminal court shall send the copy of the judgment as well as the affidavit of the accused with respect to his assets and income to the State Legal Services Authority, and they shall conduct a summary inquiry and submit a Victim Impact Report (VIR) before the concerned criminal court within thirty (30) days of the conviction, as per Form-XII.</p>
-<p>FORM-I FIRST ACCIDENT REPORT (FAR) By Investigating Officer to Claims Tribunal Within 48 hours of the receipt of intimation of the Accident Copy to Victim(s) and Insurance Company and State Legal Services Authority(SLSA)</p>
+<p>FORM-I</p>
+<h4>FIRST ACCIDENT REPORT (FAR)</h4>
+<p>By Investigating Officer to Claims Tribunal Within 48 hours of the receipt of intimation of the Accident Copy to Victim(s) and Insurance Company and State Legal Services Authority(SLSA)</p>
 <table style='white-space: pre-wrap;' border="1" class="dataframe">
   <tbody>
     <tr>
@@ -9594,25 +8844,22 @@
       <td>Police Station</td>
       <td></td>
     </tr>
-  </tbody>
-</table>
-<table style='white-space: pre-wrap;' border="1" class="dataframe">
-  <tbody>
     <tr>
       <td>1.</td>
       <td>Date of Accident</td>
-      <td></td>
     </tr>
     <tr>
       <td>2.</td>
       <td>Time of Accident</td>
-      <td></td>
     </tr>
     <tr>
       <td>3.</td>
       <td>Place of Accident</td>
-      <td></td>
     </tr>
+  </tbody>
+</table>
+<table style='white-space: pre-wrap;' border="1" class="dataframe">
+  <tbody>
     <tr>
       <td>4.</td>
       <td>Source of Information</td>
@@ -9709,12 +8956,10 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>8.</td>
       <td>Details of Owner(s), Driver(s) and Insurance of the Vehicle(s)</td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -9726,13 +8971,11 @@
       <td></td>
       <td>Vehicle 1 &#10;(Offending vehicle)</td>
       <td></td>
-      <td></td>
       <td>Vehicle 2</td>
     </tr>
     <tr>
       <td></td>
       <td>Vehicle Details</td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -9745,12 +8988,10 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>Driver Details</td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -9763,12 +9004,10 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>Address of &#10;Driver</td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -9781,12 +9020,10 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>Owner Details</td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -9799,12 +9036,10 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>Address of &#10;Owner</td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -9817,12 +9052,10 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>Insurance Details</td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -9835,12 +9068,10 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>Period of &#10;Insurance Policy</td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -9853,12 +9084,10 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>Address of &#10;Insurance &#10;Company</td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -9871,13 +9100,11 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>Name</td>
       <td>Deceased /Injured</td>
-      <td></td>
       <td></td>
       <td>Address & Contact Details</td>
       <td></td>
@@ -9889,23 +9116,9 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
-      <td>ii.</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-    </tr>
-  </tbody>
-</table>
-<table style='white-space: pre-wrap;' border="1" class="dataframe">
-  <tbody>
-    <tr>
-      <td>iii.</td>
+      <td>ii.&#10;iii.</td>
       <td></td>
       <td></td>
       <td></td>
@@ -10141,25 +9354,22 @@
 <p>FLOW CHART OF SCHEME FOR MOTOR ACCIDENT CLAIMS</p>
 <img src="manifest/union_hindi4/images/Image262/full/max/0/default.png" width="637" height="637" loading="lazy">
 <span class="header-text">106   THE GAZETTE OF INDIA : EXTRAORDINARY     [PART II—SEC. 3(i)]</span>
-<p>FORM-III DRIVER'S FORM</p>
+<p>FORM-III</p>
+<h4>DRIVER'S FORM</h4>
 <p>By Driver of the vehicle(s) to Investigating Officer Within thirty (30) days of the Accident Copy to Victim(s) and Insurance Company</p>
 <table style='white-space: pre-wrap;' border="1" class="dataframe">
   <tbody>
     <tr>
       <td>FIR No.</td>
-      <td></td>
     </tr>
     <tr>
       <td>Date</td>
-      <td></td>
     </tr>
     <tr>
       <td>Under Section</td>
-      <td></td>
     </tr>
     <tr>
       <td>Police Station</td>
-      <td></td>
     </tr>
   </tbody>
 </table>
@@ -10363,19 +9573,15 @@
   <tbody>
     <tr>
       <td>FIR No.</td>
-      <td></td>
     </tr>
     <tr>
       <td>Date</td>
-      <td></td>
     </tr>
     <tr>
       <td>Under Section</td>
-      <td></td>
     </tr>
     <tr>
       <td>Police Station</td>
-      <td></td>
     </tr>
   </tbody>
 </table>
@@ -10657,7 +9863,9 @@
 <p>iii. Driving Licence of the Driver</p>
 <p>iv. Insurance Policy</p>
 <p>v. Permit</p>
-<p>vi. Fitness FORM-V INTERIM ACCIDENT REPORT (IAR) By Passenger(s) and Pedestrian(s) to Investigating Officer to Claims Tribunal Within fifty (50) days of Accident Copy to Victim(s) and Insurance Company and SLSA</p>
+<p>vi. Fitness FORM-V</p>
+<h4>INTERIM ACCIDENT REPORT (IAR)</h4>
+<p>By Passenger(s) and Pedestrian(s) to Investigating Officer to Claims Tribunal Within fifty (50) days of Accident Copy to Victim(s) and Insurance Company and SLSA</p>
 <table style='white-space: pre-wrap;' border="1" class="dataframe">
   <tbody>
     <tr>
@@ -10676,58 +9884,53 @@
       <td>Police Station</td>
       <td></td>
     </tr>
+    <tr>
+      <td>1.</td>
+      <td>Date of Accident</td>
+    </tr>
+    <tr>
+      <td>2.</td>
+      <td>Time of Accident</td>
+    </tr>
+    <tr>
+      <td>3.</td>
+      <td>Place of Accident</td>
+    </tr>
+    <tr>
+      <td>4.</td>
+      <td>Offending Vehicle</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td>Registration No.</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td>Vehicle Make</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td>Vehicle Model</td>
+    </tr>
+    <tr>
+      <td>5.</td>
+      <td>Driver of the offending vehicle</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td>Name</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td>Father's Name</td>
+    </tr>
   </tbody>
 </table>
 <table style='white-space: pre-wrap;' border="1" class="dataframe">
   <tbody>
     <tr>
-      <td>1.</td>
-      <td>Date of Accident</td>
       <td></td>
-    </tr>
-    <tr>
-      <td>2.</td>
-      <td>Time of Accident</td>
-      <td></td>
-    </tr>
-    <tr>
-      <td>3.</td>
-      <td>Place of Accident</td>
-      <td></td>
-    </tr>
-    <tr>
-      <td>4.</td>
-      <td>Offending Vehicle</td>
-      <td></td>
-    </tr>
-    <tr>
-      <td></td>
-      <td>Registration No.</td>
-      <td></td>
-    </tr>
-    <tr>
-      <td></td>
-      <td>Vehicle Make</td>
-      <td></td>
-    </tr>
-    <tr>
-      <td></td>
-      <td>Vehicle Model</td>
-      <td></td>
-    </tr>
-    <tr>
-      <td>5.</td>
-      <td>Driver of the offending vehicle</td>
-      <td></td>
-    </tr>
-    <tr>
-      <td></td>
-      <td>Name</td>
-      <td></td>
-    </tr>
-    <tr>
-      <td></td>
-      <td>Father's Name Mobile No.</td>
+      <td>Mobile No.</td>
       <td></td>
     </tr>
     <tr>
@@ -10889,12 +10092,10 @@
       <td>Address</td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>10.</td>
       <td>Brief description of the Accident</td>
-      <td></td>
       <td></td>
       <td></td>
     </tr>
@@ -10903,12 +10104,10 @@
       <td>Details of compliance(s)</td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>i.</td>
       <td>Date of filing of First Accident Report (FAR)</td>
-      <td></td>
       <td></td>
       <td></td>
     </tr>
@@ -10917,12 +10116,10 @@
       <td>Date of uploading FAR on the website of Delhi Police</td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>iii.</td>
       <td>Date  of  delivery  of  FIR  and  FAR &#10;to &#10;the &#10;Insurance &#10;Company</td>
-      <td></td>
       <td></td>
       <td></td>
     </tr>
@@ -10931,12 +10128,10 @@
       <td>Date of delivery of FIR, Form-II and FAR to the Victim(s)</td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>v.</td>
       <td>Date of receipt of Form-III from the Driver</td>
-      <td></td>
       <td></td>
       <td></td>
     </tr>
@@ -10945,12 +10140,10 @@
       <td>Date of receipt of Form-IV from the Owner</td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>vii.</td>
       <td>Date of delivery of Form-III and Form-IV to the Insurance &#10;Company</td>
-      <td></td>
       <td></td>
       <td></td>
     </tr>
@@ -10959,12 +10152,10 @@
       <td>Date of delivery of Form-III and Form-IV to the Victim(s)</td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>ix.</td>
       <td>Whether  the  information/  documents  of  the  driver/owner &#10;have been verified. &#10;If yes, attach the Verification Report.</td>
-      <td></td>
       <td></td>
       <td>Yes No</td>
     </tr>
@@ -10973,13 +10164,11 @@
       <td>Passenger details</td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>i.</td>
       <td>Gender</td>
       <td>Male              Female         TG</td>
-      <td></td>
       <td></td>
     </tr>
     <tr>
@@ -10987,13 +10176,11 @@
       <td>Occupation</td>
       <td>Advocate &#10;Business &#10;Clerk &#10;Doctor &#10;Driver &#10;Engineer &#10;Farmer &#10;House Keeper &#10;Labourer &#10;Police Officer &#10;Politician &#10;Retired Officer &#10;Student &#10;Unemployed &#10;Vendor/ Small Business Owner &#10;Worker &#10;Other</td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>iii.</td>
       <td>Severity</td>
       <td>Fatal</td>
-      <td></td>
       <td></td>
     </tr>
   </tbody>
@@ -11120,25 +10307,22 @@
 <p>ii. Driver's Form-II along with documents submitted by the Driver</p>
 <p>iii. Owner's Form-III along with documents submitted by the Owner</p>
 <p>iv. Verification Report</p>
-<h4>FORM-VI VICTIM'S/ CLAIMANT'S FORM</h4>
+<h4>FORM-VI</h4>
+<h4>VICTIM'S/ CLAIMANT'S FORM</h4>
 <p>By Victim(s)/ claimant(s) and Medical Officer(s) to Investigating Officer within sixty (60) days of Accident Copy to Insurance Company and SLSA</p>
 <table style='white-space: pre-wrap;' border="1" class="dataframe">
   <tbody>
     <tr>
       <td>FIR No.</td>
-      <td></td>
     </tr>
     <tr>
       <td>Date</td>
-      <td></td>
     </tr>
     <tr>
       <td>Under Section</td>
-      <td></td>
     </tr>
     <tr>
       <td>Police Station</td>
-      <td></td>
     </tr>
   </tbody>
 </table>
@@ -11148,102 +10332,85 @@
       <td>1.</td>
       <td>Date of Accident</td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>2.</td>
       <td>Time of Accident</td>
-      <td></td>
       <td></td>
     </tr>
     <tr>
       <td>3.</td>
       <td>Place of Accident</td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>4.</td>
       <td>Nature of case</td>
       <td>Simple Injury  &#10;Grievous Injury  &#10;Fatal                &#10;Damage/loss of the property &#10;Any other loss/injury</td>
-      <td></td>
     </tr>
     <tr>
       <td>5.</td>
       <td>Registration Number of the offending vehicle</td>
-      <td></td>
       <td></td>
     </tr>
     <tr>
       <td>6.</td>
       <td>Owner Details</td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>Name</td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>Address</td>
-      <td></td>
       <td></td>
     </tr>
     <tr>
       <td>7.</td>
       <td>Driver Details</td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>Name</td>
-      <td></td>
       <td></td>
     </tr>
     <tr>
       <td></td>
       <td>Address</td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>8.</td>
       <td>Insurance Details</td>
-      <td></td>
       <td></td>
     </tr>
     <tr>
       <td></td>
       <td>Policy No.</td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>Period of Policy</td>
-      <td></td>
       <td></td>
     </tr>
     <tr>
       <td></td>
       <td>Name of Insurance Company</td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>DEATH CASE</td>
-      <td></td>
       <td></td>
       <td></td>
     </tr>
     <tr>
       <td>9.</td>
       <td>Name of the deceased</td>
-      <td></td>
       <td></td>
     </tr>
   </tbody>
@@ -11414,16 +10581,10 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>23.</td>
       <td>Name, Contact Number and Address of Legal Representatives of the deceased</td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -11435,18 +10596,12 @@
       <td>Name</td>
       <td>Contact Number</td>
       <td></td>
-      <td></td>
       <td>Present Address as well as Permanent &#10;Address</td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
     </tr>
     <tr>
       <td>i.</td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -11462,15 +10617,9 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>iii.</td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -11486,9 +10635,6 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>v.</td>
@@ -11498,15 +10644,9 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>vi.</td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -11522,9 +10662,6 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
@@ -11532,17 +10669,11 @@
       <td>Details of school and &#10;class of the child</td>
       <td></td>
       <td></td>
-      <td></td>
       <td>Annual &#10;School fee</td>
-      <td></td>
       <td>Approximate &#10;expenditure of the child</td>
-      <td></td>
     </tr>
     <tr>
       <td>i.</td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -11558,15 +10689,9 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>iii.</td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -11582,15 +10707,9 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>v.</td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -11606,15 +10725,9 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>INJURY CASE</td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -11630,16 +10743,10 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>26.</td>
       <td>Father's Name</td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -11654,16 +10761,10 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>28.</td>
       <td>Contact No. of Injured</td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -11678,16 +10779,10 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>30.</td>
       <td>Gender of the Injured</td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -11702,16 +10797,10 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>32.</td>
       <td>Occupation of the Injured</td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -11726,16 +10815,10 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>34.</td>
       <td>Income of the Injured</td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -11746,10 +10829,7 @@
       <td>35.</td>
       <td>Whether Injured assessed to Income Tax &#10;If yes, file the copy of Income &#10;Tax Returns for the last three &#10;years</td>
       <td></td>
-      <td></td>
       <td>Yes             No</td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -12582,7 +11662,7 @@
 <span class="header-text">[भाग II—खण्ड <sup id="fnref-127-3"><a href="#fn-127-3">3</a></sup>(i)] भारत का राजपत्र : असाधारण</span>
 <span class="header-text">128   THE GAZETTE OF INDIA : EXTRAORDINARY     [PART II—SEC. 3(i)]</span>
 <p>Documents to be submitted</p>
-<h4><b>In Death Cases:</b></h4>
+<h4>In Death Cases:</h4>
 <p>1. Death certificate</p>
 <p>2. Proof of age of the deceased which may be in form of (a) Birth Certificate; (b) School Certificate; (c) Certificate from Gram Panchayat (in case of illiterate); (d) Aadhar Card etc.</p>
 <p>3. Proof of Occupation and Income of the deceased which may be in form of (a) Pay slip/salary certificate (salaried employee) (b) Bank statements of the last six months (c) Income tax Returns for last three years (d) Balance Sheet, etc.</p>
@@ -12592,7 +11672,7 @@
 <p>7. Bank Account no. of the legal representatives of the deceased near the place of their residence with name and address of the bank along with the necessary endorsement</p>
 <p>8. Proof of reimbursement of medical expenses by employer or under a Mediclaim policy, if taken</p>
 <p>9. Any other document</p>
-<h4><b>In Injury Cases:</b></h4>
+<h4>In Injury Cases:</h4>
 <p>1. Multi angle photographs of the injured</p>
 <p>2. Proof of age of the injured which may be in form of (a) Birth Certificate; (b) School Certificate; (c) Certificate from Gram Panchayat (in case of illiterate); (d) Aadhar Card etc.</p>
 <p>3. Proof of Occupation and Income of the injured which may be in form of (a) Pay slip/salary certificate (salaried employee) (b) Bank statements of the last six months (c) Income tax Returns for the last three years (d) Balance Sheet, etc.</p>
@@ -12659,21 +11739,20 @@
     </tr>
   </tbody>
 </table>
-<h4>FORM-VI A VICTIM'S FORM RELATING TO MINOR CHILDREN OF VICTIM(S)</h4>
-<p>By Victim(s) to Investigating Officer within sixty (60) days of Accident Copy to Child Welfare Committee and SLSA</p>
+<h4>FORM-VI A</h4>
+<h4>VICTIM'S FORM RELATING TO MINOR CHILDREN OF VICTIM(S)</h4>
+<p>By Victim(s) to Investigating Officer within sixty (60) days of Accident</p>
+<h4>Copy to Child Welfare Committee and SLSA</h4>
 <table style='white-space: pre-wrap;' border="1" class="dataframe">
   <tbody>
     <tr>
       <td>FIR No.</td>
-      <td></td>
     </tr>
     <tr>
       <td>Date Under Section</td>
-      <td></td>
     </tr>
     <tr>
       <td>Police Station</td>
-      <td></td>
     </tr>
   </tbody>
 </table>
@@ -12879,119 +11958,49 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>17.</td>
       <td>Expenditure on education</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
     </tr>
     <tr>
       <td></td>
       <td>Monthly school tuition fee</td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>Annual school fee</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
     </tr>
     <tr>
       <td></td>
       <td>Private tuition / coaching fee</td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>Any other expenditure / logistics &#10;fee</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
     </tr>
     <tr>
       <td>18.</td>
       <td>Vocational training / skill development, if any</td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>Type of skill development</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
     </tr>
     <tr>
       <td></td>
       <td>Cost involved</td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>Health and Nutrition</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
     </tr>
@@ -12999,130 +12008,53 @@
       <td>19.</td>
       <td>Physical health condition of the child (including medical examination report, in case of any disability)</td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>Any injury to child. If yes, details to be given</td>
       <td>If  yes,</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>Loss of any body part due to accident</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
     </tr>
     <tr>
       <td>20.</td>
       <td>Mental health condition of the child</td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>Whether immediate psychological counseling / treatment/ support required</td>
       <td>/</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>Whether long term support required</td>
       <td>support</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>21.</td>
       <td>Medical expenses, if any</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
     </tr>
     <tr>
       <td></td>
       <td>Cost involved in immediate medical treatment</td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>Cost involved in long term medical treatment</td>
       <td>term</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>22.</td>
       <td>Diet and nutrition expenses</td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -13135,14 +12067,14 @@
 <span class="header-text">[भाग II—खण्ड <sup id="fnref-131-3"><a href="#fn-131-3">3</a></sup>(i)] भारत का राजपत्र : असाधारण</span>
 <p>Documents to be submitted</p>
 <pre>
-1.  Copy of school/educational institution ID,
-2.  Copy of Aadhar card
-3.  Proof of education fee
-4.  Proof of other expenses/expenditure of the children
-5.  Copy of medical documents
-6.  Disability Certificate, if applicable
-7.  Copy of Caste certificate, if applicable
-8.  Copy of Income certificate, if applicable
+      1.   Copy of school/educational institution ID,
+      2.   Copy of Aadhar card
+      3.   Proof of education fee
+      4.   Proof of other expenses/expenditure of the children
+      5.   Copy of medical documents
+      6.   Disability Certificate, if applicable
+      7.   Copy of Caste certificate, if applicable
+      8.   Copy of Income certificate, if applicable
 </pre>
 <p>Verification: Verified at ____________on this ______ day of_____________ that the contents of the above Form are true to my knowledge and the documents attached are true copies of the originals<span class="header-text">132   THE GAZETTE OF INDIA : EXTRAORDINARY     [PART II—SEC. 3(i)]</span></p>
 <p>__________</p>
@@ -13179,26 +12111,23 @@
 <p>Note:</p>
 <p>1. Forms VI and VIA to be sent by Investigating Officer to the concerned Child Welfare Committee to ascertain if the Child is in Need of Care and Protection (CNCP).</p>
 <p>2. Copy of Forms VIA and VIB to be sent to State Legal Services Authority (SLSA) to assign a lawyer to assist the child/children to avail their legal remedies/rights.</p>
-<h4>FORM-VII DETAILED ACCIDENT REPORT (DAR)</h4>
+<h4>FORM-VII</h4>
+<h4>DETAILED ACCIDENT REPORT (DAR)</h4>
 <p>By Investigating Officer to Claims Tribunal within ninety (90) days of Accident</p>
 <h4>Copy to Victim(s)/ claimant(s), Driver, Owner, Insurance Company and SLSA</h4>
 <table style='white-space: pre-wrap;' border="1" class="dataframe">
   <tbody>
     <tr>
       <td>FIR No.</td>
-      <td></td>
     </tr>
     <tr>
       <td>Date</td>
-      <td></td>
     </tr>
     <tr>
       <td>Under Section</td>
-      <td></td>
     </tr>
     <tr>
       <td>Police Station</td>
-      <td></td>
     </tr>
   </tbody>
 </table>
@@ -13456,12 +12385,7 @@
       <td>Yes No</td>
       <td></td>
     </tr>
-  </tbody>
-</table>
-<table style='white-space: pre-wrap;' border="1" class="dataframe">
-  <tbody>
     <tr>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -13472,18 +12396,15 @@
       <td>Whether the&#10;Owner reported the accident to the Insurance&#10;Company&#10;If yes, give date</td>
       <td>Yes                 No</td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>19.</td>
       <td>In case the driver fled from spot, whether the owner produced the driver before the police&#10;If yes, attach the copy of notice&#10;under Section 133 of Motor Vehicles Act.</td>
       <td>Yes                 No</td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>Victim(s) details</td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -13493,11 +12414,9 @@
       <td>Victim(s)</td>
       <td>Pedestrian/Bystander  &#10;      Cyclist  &#10;      Two-wheeler  &#10;       In other Vehicle   &#10;       Others (Specify)</td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>DEATH CASE</td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -13507,12 +12426,10 @@
       <td>Name of the deceased</td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>22.</td>
       <td>Age of the deceased</td>
-      <td></td>
       <td></td>
       <td></td>
     </tr>
@@ -13521,12 +12438,10 @@
       <td>Occupation</td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>24.</td>
       <td>Details of Legal Representatives of the deceased</td>
-      <td></td>
       <td></td>
       <td></td>
     </tr>
@@ -13535,11 +12450,9 @@
       <td>Name</td>
       <td>Relationship</td>
       <td>Age</td>
-      <td></td>
     </tr>
     <tr>
       <td>(i)</td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -13549,18 +12462,15 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>(iii)</td>
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>(iv)</td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -13575,21 +12485,9 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>INJURY CASE</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -13601,23 +12499,11 @@
       <td>Name of the &#10;injured</td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>26.</td>
       <td></td>
       <td>Age</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
     </tr>
@@ -13627,23 +12513,11 @@
       <td>Occupation</td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>28.</td>
       <td></td>
       <td>Nature of &#10; Injury</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
     </tr>
@@ -13653,23 +12527,11 @@
       <td>Simple</td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td></td>
       <td>Grievous</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
     </tr>
@@ -13679,23 +12541,11 @@
       <td>Details of &#10;Injury</td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>30.</td>
       <td></td>
       <td>Offences Charged</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
     </tr>
@@ -13705,24 +12555,12 @@
       <td>Indian Penal Code, 1860</td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>a.</td>
       <td></td>
       <td>Section 279</td>
       <td>Rash driving or riding on a &#10;public way</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
     </tr>
     <tr>
@@ -13731,24 +12569,12 @@
       <td>Section 337</td>
       <td>Causing hurt by act endangering life or &#10;personal safety of others</td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>c.</td>
       <td></td>
       <td>Section 338</td>
       <td>Causing grievous hurt by act &#10;endangering life or personal &#10;safety of others</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
     </tr>
     <tr>
@@ -13757,23 +12583,11 @@
       <td>Section 304-A</td>
       <td>Causing death by negligence</td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>e.</td>
       <td></td>
       <td>Any other offence</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
     </tr>
@@ -13783,12 +12597,6 @@
       <td>Motor Vehicles Act, 1988</td>
       <td></td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>a.</td>
@@ -13796,12 +12604,6 @@
       <td>Sections &#10;3/181</td>
       <td></td>
       <td>Driving without license</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>b.</td>
@@ -13809,12 +12611,6 @@
       <td>Sections &#10;4/181</td>
       <td></td>
       <td>Driving by minor</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>c.</td>
@@ -13822,23 +12618,11 @@
       <td>Sections &#10;5/180</td>
       <td></td>
       <td>Allowing unauthorized person to drive</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>d.</td>
       <td></td>
       <td>Section 182  Offences relating to licenses</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
       <td></td>
       <td></td>
     </tr>
@@ -13848,12 +12632,6 @@
       <td>Sections &#10;56/192</td>
       <td></td>
       <td>Without fitness</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>f.</td>
@@ -13861,12 +12639,6 @@
       <td>Sections &#10;66(1)/192A</td>
       <td></td>
       <td>Without permit</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>g.</td>
@@ -13874,17 +12646,7 @@
       <td>Sections &#10;112/183(1)</td>
       <td></td>
       <td>Over speeding</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
     </tr>
-  </tbody>
-</table>
-<table style='white-space: pre-wrap;' border="1" class="dataframe">
-  <tbody>
     <tr>
       <td>h.</td>
       <td>Sections 113/194</td>
@@ -14368,24 +13130,22 @@
 <p>Verification:</p>
 <p>Verified at ________ on this _____day of ________ that the contents of the above report are true and correct, and the documents were gathered during investigation.</p>
 <p>S.H.O./I.O P.I.S./EMPLOYEE No. : _________________ Phone No. : _________________ P.S. : _________________ Date : _________________</p>
-<p>FORM- VIII SITE PLAN By Investigating Officer (through Roads & Highway Engineer) to Claims Tribunal Along with DAR within ninety (90) days of Accident</p>
+<h4>FORM- VIII</h4>
+<h4>SITE PLAN</h4>
+<p>By Investigating Officer (through Roads & Highway Engineer) to Claims Tribunal Along with DAR within ninety (90) days of Accident</p>
 <table style='white-space: pre-wrap;' border="1" class="dataframe">
   <tbody>
     <tr>
       <td>FIR No.</td>
-      <td></td>
     </tr>
     <tr>
       <td>Date</td>
-      <td></td>
     </tr>
     <tr>
       <td>Under Section</td>
-      <td></td>
     </tr>
     <tr>
       <td>Police Station</td>
-      <td></td>
     </tr>
   </tbody>
 </table>
@@ -14565,32 +13325,29 @@
 <span class="header-text">145</span>
 <span class="header-text">[भाग II—खण्ड <sup id="fnref-145-3"><a href="#fn-145-3">3</a></sup>(i)] भारत का राजपत्र : असाधारण</span>
 <span class="header-text">146   THE GAZETTE OF INDIA : EXTRAORDINARY     [PART II—SEC. 3(i)]</span>
-<p>S.H.O./I.O P.I.S./EMPLOYEE No. : _________________ Phone No.: _________________ P.S. : _________________ Date : _________________<span class="header-text">147</span><span class="header-text">[भाग II—खण्ड <sup id="fnref-147-3"><a href="#fn-147-3">3</a></sup>(i)] भारत का राजपत्र : असाधारण</span> FORM- IX MECHANICAL INSPECTION REPORT By Investigating Officer (through Motor Vehicle Inspector) to Claims Tribunal Along with DAR within ninety (90) days of Accident</p>
+<p>S.H.O./I.O P.I.S./EMPLOYEE No. : _________________ Phone No.: _________________ P.S. : _________________ Date : _________________<span class="header-text">147</span><span class="header-text">[भाग II—खण्ड <sup id="fnref-147-3"><a href="#fn-147-3">3</a></sup>(i)] भारत का राजपत्र : असाधारण</span></p>
+<h4>FORM- IX</h4>
+<h4>MECHANICAL INSPECTION REPORT</h4>
+<p>By Investigating Officer (through Motor Vehicle Inspector) to Claims Tribunal Along with DAR within ninety (90) days of Accident</p>
 <table style='white-space: pre-wrap;' border="1" class="dataframe">
   <tbody>
     <tr>
       <td>FIR No.</td>
-      <td></td>
     </tr>
     <tr>
       <td>Date</td>
-      <td></td>
     </tr>
     <tr>
       <td>Under Section</td>
-      <td></td>
     </tr>
     <tr>
       <td>Police Station Date of Mechanical Inspection</td>
-      <td></td>
     </tr>
     <tr>
       <td>Name of Motor Vehicle Inspector</td>
-      <td></td>
     </tr>
     <tr>
       <td>Registration No. of Motor Vehicle Inspector</td>
-      <td></td>
     </tr>
   </tbody>
 </table>
@@ -15097,19 +13854,15 @@
   <tbody>
     <tr>
       <td>FIR No.</td>
-      <td></td>
     </tr>
     <tr>
       <td>Date</td>
-      <td></td>
     </tr>
     <tr>
       <td>Under Section</td>
-      <td></td>
     </tr>
     <tr>
       <td>Police Station</td>
-      <td></td>
     </tr>
   </tbody>
 </table>
@@ -15214,7 +13967,9 @@
 </table>
 
 <span class="header-text">154   THE GAZETTE OF INDIA : EXTRAORDINARY     [PART II—SEC. 3(i)]</span>
-<p>S.H.O./I.O P.I.S./EMPLOYEE No. : _________________ Phone No. : _________________ P.S. : _________________ Date : _________________ FORM-XI INSURANCE FORM By Designated Officer of Insurance Company to Claims Tribunal Within thirty (30) days of receipt of DAR</p>
+<p>S.H.O./I.O P.I.S./EMPLOYEE No. : _________________ Phone No. : _________________ P.S. : _________________ Date : _________________ FORM-XI</p>
+<h4>INSURANCE FORM</h4>
+<p>By Designated Officer of Insurance Company to Claims Tribunal Within thirty (30) days of receipt of DAR</p>
 <table style='white-space: pre-wrap;' border="1" class="dataframe">
   <tbody>
     <tr>
@@ -15233,59 +13988,45 @@
       <td>Police Station</td>
       <td></td>
     </tr>
-  </tbody>
-</table>
-<table style='white-space: pre-wrap;' border="1" class="dataframe">
-  <tbody>
     <tr>
       <td>1.</td>
       <td>Vehicle Details</td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>Registration Number</td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>Vehicle Make</td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>Vehicle Model</td>
-      <td></td>
     </tr>
     <tr>
       <td>2.</td>
       <td>Details of Insured</td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>Name</td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>Address</td>
-      <td></td>
     </tr>
     <tr>
       <td>3.</td>
       <td>Policy Details</td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>Policy No.</td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>Period of Policy</td>
-      <td></td>
     </tr>
   </tbody>
 </table>
@@ -15537,65 +14278,54 @@
       <td></td>
       <td>Monthly loss of dependency &#10;[(A+B) – C = D]</td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>Annual loss of dependency &#10;(D x 12)</td>
-      <td></td>
       <td></td>
     </tr>
     <tr>
       <td></td>
       <td>Multiplier (E)</td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>Total loss of dependency &#10;(E x 12 x D = F)</td>
-      <td></td>
       <td></td>
     </tr>
     <tr>
       <td></td>
       <td>Medical Expenses (G)</td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>Compensation for loss of consortium (H)</td>
-      <td></td>
       <td></td>
     </tr>
     <tr>
       <td></td>
       <td>Compensation of loss for love and affection (I)</td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>Compensation for loss of estate (J)</td>
-      <td></td>
       <td></td>
     </tr>
     <tr>
       <td></td>
       <td>Compensation towards funeral expenses (K)</td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>Total Compensation &#10;(F+ G + H + I+J+K = L)</td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>INJURY CASE</td>
-      <td></td>
       <td></td>
       <td></td>
     </tr>
@@ -15603,123 +14333,95 @@
       <td>22.</td>
       <td>Name of the victim</td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>23.</td>
       <td>Age of the victim</td>
-      <td></td>
       <td></td>
     </tr>
     <tr>
       <td>24.</td>
       <td>Occupation</td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>25.</td>
       <td>Monthly Income</td>
-      <td></td>
       <td></td>
     </tr>
     <tr>
       <td>26.</td>
       <td>Nature of Injury</td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>Simple</td>
-      <td></td>
       <td></td>
     </tr>
     <tr>
       <td></td>
       <td>Grievous</td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>27.</td>
       <td>Type of Injury</td>
-      <td></td>
       <td></td>
     </tr>
     <tr>
       <td>28.</td>
       <td>Details of medical treatment</td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>29.</td>
       <td>Details of permanent disability (if any)</td>
-      <td></td>
       <td></td>
     </tr>
     <tr>
       <td>30.</td>
       <td>Computation of compensation</td>
       <td>Amount in Rs.</td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>Expenditure on treatment</td>
-      <td></td>
       <td></td>
     </tr>
     <tr>
       <td></td>
       <td>Expenditure on conveyance</td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>Expenditure on special diet</td>
-      <td></td>
       <td></td>
     </tr>
     <tr>
       <td></td>
       <td>Cost of nursing/attendant</td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>Cost of artificial limb</td>
-      <td></td>
       <td></td>
     </tr>
     <tr>
       <td></td>
       <td>Loss of earning capacity</td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td>Loss of income</td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
-      <td>Any other loss which may require any special treatment or aid to the injured for the rest of his life</td>
-      <td></td>
-      <td></td>
-    </tr>
-  </tbody>
-</table>
-<table style='white-space: pre-wrap;' border="1" class="dataframe">
-  <tbody>
-    <tr>
-      <td></td>
-      <td>Compensation for mental and physical shock</td>
+      <td>Any other loss which may require any special treatment or aid to the injured for the rest of his life Compensation for mental and physical shock</td>
       <td></td>
     </tr>
     <tr>
@@ -15768,8 +14470,9 @@
 <p>Verification:</p>
 <p>Verified at __________ on this ______ day of ____________ that the contents of the above report are true and correct. I am well conversant with the principles of computation of compensation and have applied the same to compute the compensation.</p>
 <p>DESIGNATED OFFICER 1. Report of the Surveyor/Investigator</p>
-<h4><b><u>FORM – XII VICTIM IMPACT REPORT</u></b></h4>
-<h4><b>By State Legal Services Authority to concerned criminal court within thirty (30) days of conviction and to be considered at the time of sentencing</b></h4>
+<h4>FORM – XII</h4>
+<h4>VICTIM IMPACT REPORT</h4>
+<h4>By State Legal Services Authority to concerned criminal court within thirty (30) days of conviction and to be considered at the time of sentencing</h4>
 <table style='white-space: pre-wrap;' border="1" class="dataframe">
   <thead>
 <tr>
@@ -15888,7 +14591,7 @@
 </table>
 
 <span class="header-text">158   THE GAZETTE OF INDIA : EXTRAORDINARY     [PART II—SEC. 3(i)]</span>
-<h4><b><i>I. Death Case</i></b></h4>
+<h4>I. Death Case</h4>
 <table style='white-space: pre-wrap;' border="1" class="dataframe">
   <thead>
 <tr>
@@ -16194,7 +14897,7 @@
 
 <span class="header-text">159</span>
 <span class="header-text">[भाग II—खण्ड <sup id="fnref-159-3"><a href="#fn-159-3">3</a></sup>(i)] भारत का राजपत्र : असाधारण</span>
-<h4><b><i>II. Injury Case</i></b></h4>
+<h4>II. Injury Case</h4>
 <table style='white-space: pre-wrap;' border="1" class="dataframe">
   <thead>
 <tr>
@@ -16282,7 +14985,6 @@
       <th></th>
       <th><b>Name</b></th>
       <th>Age</th>
-      <th></th>
       <th><b>Gender</b></th>
       <th><b>Relation</b></th>
     </tr>
@@ -16294,11 +14996,9 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>(ii)</td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -16310,11 +15010,9 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>(iv)</td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -16326,11 +15024,9 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>(vi)</td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -16342,11 +15038,9 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>Pecuniary Losses:</td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -16358,12 +15052,10 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>(ii)</td>
       <td>If treatment is still continuing, give the estimate &#10;of  expenditure  likely  to  be  incurred  on  future &#10;treatment</td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -16374,12 +15066,10 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>(iv)</td>
       <td>Any  other  loss  which  may  require  any  special &#10;treatment or aid to the injured for the rest of his &#10;life</td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -16390,12 +15080,10 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>(vi)</td>
       <td>Percentage of loss of earning capacity in relation &#10;to disability</td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -16406,12 +15094,10 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>(viii)</td>
       <td>Any other pecuniary loss/damage</td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -16422,12 +15108,10 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>(i)</td>
       <td>Pain and suffering</td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -16438,12 +15122,10 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>(iii)</td>
       <td>Post-traumatic &#10;stress &#10;disorder &#10;(anxiety, &#10;depression,  hostility,  insomnia,  self-destructive &#10;behaviour, &#10;nightmares, &#10;agitation, &#10;social &#10;isolation, etc.) panic disorder or phobia(a) which &#10;got triggered by the incident.</td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -16454,12 +15136,10 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>(v)</td>
       <td>Disfiguration</td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -16470,12 +15150,10 @@
       <td></td>
       <td></td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td>(vii)</td>
       <td>Loss of Reputation</td>
-      <td></td>
       <td></td>
       <td></td>
       <td></td>
@@ -16487,12 +15165,10 @@
     <tr>
       <td>(viii)</td>
       <td>Any other non-pecuniary loss/damage</td>
-      <td></td>
     </tr>
     <tr>
       <td></td>
       <td><b><i>Total loss suffered</i></b></td>
-      <td></td>
     </tr>
   </tbody>
 </table>
@@ -16500,7 +15176,7 @@
 <span class="header-text">160   THE GAZETTE OF INDIA : EXTRAORDINARY     [PART II—SEC. 3(i)]</span>
 <span class="header-text">161</span>
 <span class="header-text">[भाग II—खण्ड <sup id="fnref-161-3"><a href="#fn-161-3">3</a></sup>(i)] भारत का राजपत्र : असाधारण</span>
-<h4><b><i>III. Damage/Loss to the property</i></b></h4>
+<h4>III. Damage/Loss to the property</h4>
 <table style='white-space: pre-wrap;' border="1" class="dataframe">
   <thead>
 <tr>
@@ -16522,7 +15198,7 @@
     </tr>
   </tbody>
 </table>
-<h4><b><i>IV. Conduct of the accused</i></b></h4>
+<h4>IV. Conduct of the accused</h4>
 <table style='white-space: pre-wrap;' border="1" class="dataframe">
   <thead>
 <tr>
@@ -16904,19 +15580,22 @@
 <span class="header-text">163</span>
 <span class="header-text">[भाग II—खण्ड <sup id="fnref-163-3"><a href="#fn-163-3">3</a></sup>(i)] भारत का राजपत्र : असाधारण</span>
 <span class="header-text">164   THE GAZETTE OF INDIA : EXTRAORDINARY     [PART II—SEC. 3(i)]</span>
-<h4><b><i>IV. <u>Paying capacity of the accused</u></i></b></h4>
+<h4>IV. Paying capacity of the accused</h4>
 <p>The accused has submitted the affidavit of his assets and income .The particulars given by the accused in his affidavit have been verified through Sub-Divisional Magistrate /Police/Prosecution and after considering the same, paying capacity of the accused is assessed as under:</p>
 <p>...................................................................................................................</p>
 <p>...................................................................................................................</p>
 <p>...................................................................................................................</p>
 <p>...................................................................................................................</p>
-<h4><b><i>V. <u>Recommendations of State Legal Services Authority</u></i></b></h4>
+<h4>V. Recommendations of State Legal Services Authority</h4>
 <p>After taking into consideration the gravity of the offense, severity of mental/physical harm/injuries suffered by the victim(s); losses suffered by the victim(s) and the paying capacity of the accused, the recommendations of the Committee are as under: -</p>
 <p>...................................................................................................................</p>
 <p>...................................................................................................................</p>
 <p>...................................................................................................................</p>
 <p>...................................................................................................................</p>
-<h4><b>Place: Member Secretary Dated: State Legal Services Authority</b> <b><i><u>Documents considered and attached to the report In Death Cases:</u></i></b></h4>
+<h4>Place: Member Secretary</h4>
+<h4>Dated: State Legal Services Authority</h4>
+<h4>Documents considered and attached to the report</h4>
+<h4>In Death Cases:</h4>
 <p>1. Death certificate</p>
 <p>2. Proof of age of the deceased which may be in form of a) Birth Certificate; b) School Certificate; c) Certificate from Gram Panchayat (in case of illiterate); d) Aadhar Card</p>
 <p>3. Proof of Occupation and Income of the deceased which may be in form of a) Pay slip/salary certificate (salaried employee); b) Bank statements of the last six months; c) Income tax Return; Balance Sheet</p>
@@ -16924,7 +15603,7 @@
 <p>5. Treatment record, medical bills and other expenditure</p>
 <p>6. Bank Account no. of the legal representatives of the deceased with name and address of the bank</p>
 <p>7. Any other document found relevant</p>
-<h4><b><i><u>In Injury Cases:</u></i></b></h4>
+<h4>In Injury Cases:</h4>
 <p>1. Multi angle photographs of the injured</p>
 <p>2. Proof of age of the deceased which may be in form of a) Birth Certificate; b) School Certificate; c) Certificate from Gram Panchayat (in case of illiterate); d) Aadhar Card</p>
 <p>3. Proof of Occupation and Income of the deceased which may be in form of a) Pay slip/salary certificate (salaried employee); b) Bank statements of the last six months; c) Income tax Return; Balance Sheet</p>
@@ -16933,8 +15612,12 @@
 <p>6. Proof of absence from work where loss of income on account of injury is being claimed, which may be in the form of a) Certificate from the employer; b) Extracts from the attendance register.</p>
 <p>7. Proof of reimbursement of medical expenses by employer or under a Mediclaim policy, if taken</p>
 <p>8. Any other document found relevant<span class="header-text">165</span><span class="header-text">[भाग II—खण्ड <sup id="fnref-165-3"><a href="#fn-165-3">3</a></sup>(i)] भारत का राजपत्र : असाधारण</span></p>
-<h4><b><u>FORM – XIII</u></b> <b>BEFORE THE MOTOR ACCIDENT CLAIMS TRIBUNAL ……………………… ….Petitioners(s)</b></h4>
-<p>Versus <b>……………………… …..Respondent(s)</b> <b><u>FORMAT OF WRITTEN SUBMISSIONS TO BE FILED BY PARTIES IN DEATH CASES</u></b></p>
+<h4>FORM – XIII</h4>
+<h4>BEFORE THE MOTOR ACCIDENT CLAIMS TRIBUNAL</h4>
+<h4>……………………… ….Petitioners(s)</h4>
+<p>Versus</p>
+<h4>……………………… …..Respondent(s)</h4>
+<h4>FORMAT OF WRITTEN SUBMISSIONS TO BE FILED BY PARTIES IN DEATH CASES</h4>
 <p>1. Date of accident …………………………………………………………………</p>
 <p>2. Name of the deceased……………………………………………………………</p>
 <p>3. Age of the deceased………………………………………………………………</p>
@@ -17081,8 +15764,12 @@
 </table>
 
 <span class="header-text">166   THE GAZETTE OF INDIA : EXTRAORDINARY     [PART II—SEC. 3(i)]</span>
-<h4><b><u>FORM – XIV</u></b> <b>BEFORE THE MOTOR ACCIDENT CLAIMS TRIBUNAL ……………………… ….Petitioners(s)</b></h4>
-<p>Versus <b>……………………… …..Respondent(s)</b> <b><u>FORMAT OF WRITTEN SUBMISSIONS TO BE FILED BY THE PARTIES IN INJURY CASES</u></b></p>
+<h4>FORM – XIV</h4>
+<h4>BEFORE THE MOTOR ACCIDENT CLAIMS TRIBUNAL</h4>
+<h4>……………………… ….Petitioners(s)</h4>
+<p>Versus</p>
+<h4>……………………… …..Respondent(s)</h4>
+<h4>FORMAT OF WRITTEN SUBMISSIONS TO BE FILED BY THE PARTIES IN INJURY CASES</h4>
 <p>1. Date of accident……………………………………………………………..…</p>
 <p>2. Name of the injured……………………………………………………………</p>
 <p>3. Age of the injured ……………………………………………………………..</p>
@@ -17249,14 +15936,10 @@
 
 <span class="header-text">167</span>
 <span class="header-text">[भाग II—खण्ड <sup id="fnref-167-3"><a href="#fn-167-3">3</a></sup>(i)] भारत का राजपत्र : असाधारण</span>
-<h4><b><u>FORM – XV</u></b></h4>
-<h4><b><u>SUMMARY OF COMPUTATION OF AWARD AMOUNT IN DEATH CASES TO BE INCORPORATED IN THE AWARD</u></b></h4>
+<h4>FORM – XV</h4>
+<h4>SUMMARY OF COMPUTATION OF AWARD AMOUNT IN DEATH CASES TO BE INCORPORATED IN THE AWARD</h4>
 <p>1. Date of accident………………………………………………………………………</p>
 <p>2. Name of the deceased………………………………………………………………..</p>
-<p>3. Age of the deceased…………………………………………………………………</p>
-<p>4. Occupation of the deceased…………………………………………………….……</p>
-<p>5. Income of the deceased………………………………………………………………</p>
-<p>6. Name, age and relationship of legal representatives of deceased:</p>
 <table style='white-space: pre-wrap;' border="1" class="dataframe">
   <thead>
 <tr>
@@ -17433,8 +16116,8 @@
 </table>
 
 <span class="header-text">168   THE GAZETTE OF INDIA : EXTRAORDINARY     [PART II—SEC. 3(i)]</span>
-<h4><b><u>FORM-XVI</u></b></h4>
-<h4><b><u>SUMMARY OF THE COMPUTATION OF AWARD AMOUNT IN INJURY CASES TO BE INCORPORATED IN THE AWARD</u></b></h4>
+<h4>FORM-XVI</h4>
+<h4>SUMMARY OF THE COMPUTATION OF AWARD AMOUNT IN INJURY CASES TO BE INCORPORATED IN THE AWARD</h4>
 <p>1. Date of accident…………………………………………………………………..</p>
 <p>2. Name of the injured………………………………………………………………</p>
 <p>3. Age of the injured ………………………………………………………………..</p>
@@ -17607,200 +16290,167 @@
 </table>
 
 <span class="header-text">170   THE GAZETTE OF INDIA : EXTRAORDINARY     [PART II—SEC. 3(i)]</span>
-<h4><b><u>FORM - XVII</u></b> <b>COMPLIANCE OF THE PROVISIONS OF THE SCHEME TO BE MENTIONED IN THE AWARD</b></h4>
+<h4>FORM - XVII</h4>
+<h4>COMPLIANCE OF THE PROVISIONS OF THE SCHEME TO BE MENTIONED IN THE AWARD</h4>
 <table style='white-space: pre-wrap;' border="1" class="dataframe">
   <tbody>
     <tr>
       <td>1.</td>
       <td>Date of the accident</td>
-      <td></td>
     </tr>
     <tr>
       <td>2.</td>
       <td>Date of filing of <b><i>Form-I - First Accident Report (FAR)</i></b></td>
-      <td></td>
     </tr>
     <tr>
       <td>3.</td>
       <td>Date of delivery of <b><i>Form-II</i></b> to the victim(s)</td>
-      <td></td>
     </tr>
     <tr>
       <td>4.</td>
       <td>Date of receipt of <b><i>Form-III</i></b> from the Driver</td>
-      <td></td>
     </tr>
     <tr>
       <td>5.</td>
       <td>Date of receipt of <b><i>Form-IV</i></b> from the Owner</td>
-      <td></td>
     </tr>
     <tr>
       <td>6.</td>
       <td>Date of filing of the <b><i>Form-V-Interim Accident Report (IAR)</i></b></td>
-      <td></td>
     </tr>
     <tr>
       <td>7.</td>
       <td>Date of receipt of <b><i>Form-VI</i></b> and <b><i>Form-VIA</i></b> from the Victim(s)</td>
-      <td></td>
     </tr>
     <tr>
       <td>8.</td>
       <td>Date of filing of <b><i>Form-VII - Detailed Accident Report (DAR)</i></b></td>
-      <td></td>
     </tr>
     <tr>
       <td>9.</td>
       <td>Whether there was any delay or deficiency on the part of the Investigating Officer? If so, whether any action/ direction warranted?</td>
-      <td></td>
     </tr>
     <tr>
       <td>10.</td>
       <td>Date of appointment of the Designated Officer by the Insurance Company</td>
-      <td></td>
     </tr>
     <tr>
       <td>11.</td>
       <td>Whether the Designated Officer of the Insurance Company submitted his report within thirty (30) days of the DAR?</td>
-      <td></td>
     </tr>
     <tr>
       <td>12.</td>
       <td>Whether there was any delay or deficiency on the part of the Designated Officer of the Insurance Company? If so, whether any action/direction warranted?</td>
-      <td></td>
     </tr>
     <tr>
       <td>13.</td>
       <td>Date of response of the claimant(s) to the offer of the Insurance Company</td>
-      <td></td>
     </tr>
     <tr>
       <td>14.</td>
       <td>Date of the award</td>
-      <td></td>
     </tr>
     <tr>
       <td>15.</td>
       <td>Whether the claimant(s) were directed to open savings bank account(s) near their place of residence?</td>
-      <td></td>
     </tr>
     <tr>
       <td>16.</td>
       <td>Date of order by which claimant(s) were directed to open savings bank account(s) near his place of residence and produce PAN Card and Aadhaar Card and the direction to the bank to not issue any cheque book/debit card to the claimant(s) and make an endorsement to this effect on the passbook</td>
-      <td></td>
     </tr>
     <tr>
       <td>17.</td>
       <td>Date on which the claimant(s) produced the passbook of their savings bank account near the place of their residence along with the endorsement, PAN Card and Aadhaar Card?</td>
-      <td></td>
     </tr>
     <tr>
       <td>18.</td>
       <td>Permanent Residential Address of the claimant(s)</td>
-      <td></td>
     </tr>
     <tr>
       <td>19.</td>
       <td>Whether the claimant(s) savings bank account(s) is near his place of residence?</td>
-      <td></td>
     </tr>
     <tr>
       <td>20.</td>
       <td>Whether the claimant(s) were examined at the time of passing of the award to ascertain his/their financial condition?</td>
-      <td></td>
     </tr>
   </tbody>
 </table>
 
 <span class="header-text">171</span>
 <span class="header-text">[भाग II—खण्ड <sup id="fnref-171-3"><a href="#fn-171-3">3</a></sup>(i)] भारत का राजपत्र : असाधारण</span>
-<h4><b><u>FORM – XVIII</u></b> <b>FORMAT OF RECORD OF AWARDS TO BE MAINTAINED BY THE CLAIMS TRIBUNAL</b></h4>
+<h4>FORM – XVIII</h4>
+<h4>FORMAT OF RECORD OF AWARDS TO BE MAINTAINED BY THE CLAIMS TRIBUNAL</h4>
 <table style='white-space: pre-wrap;' border="1" class="dataframe">
   <tbody>
     <tr>
       <td>DATE                                                    Page No. of the Register</td>
       <td></td>
-      <td></td>
     </tr>
     <tr>
       <td><b>S. NO.</b></td>
       <td><b>PARTICULARS</b></td>
-      <td></td>
     </tr>
     <tr>
       <td>1.</td>
       <td>Date of Award</td>
-      <td></td>
     </tr>
     <tr>
       <td>2.</td>
       <td>Case number</td>
-      <td></td>
     </tr>
     <tr>
       <td>3.</td>
       <td>Title of the case</td>
-      <td></td>
     </tr>
     <tr>
       <td>4.</td>
       <td>Award amount</td>
-      <td></td>
     </tr>
     <tr>
       <td>5.</td>
       <td>Date of notice of deposit by the depositor to the Claimant(s)</td>
-      <td></td>
     </tr>
     <tr>
       <td>6.</td>
       <td>Date of notice of deposit by the Tribunal to the Claimant(s)</td>
-      <td></td>
     </tr>
     <tr>
       <td>7.</td>
       <td>Amount of interest upto date of notice of deposit</td>
-      <td></td>
     </tr>
     <tr>
       <td>8.</td>
       <td>Amount deposited along with date of deposit</td>
-      <td></td>
     </tr>
     <tr>
       <td>9.</td>
       <td>Amount of interest upto date of notice of deposit</td>
-      <td></td>
     </tr>
     <tr>
       <td>10.</td>
       <td>Whether entire award amount and interest deposited. If no, balance outstanding award amount/interest</td>
-      <td></td>
     </tr>
     <tr>
       <td>11.</td>
       <td>Action interest taken to recover the balance award</td>
-      <td></td>
     </tr>
     <tr>
       <td>12.</td>
       <td>Date of release of the award amount to the Claimant(s)</td>
-      <td></td>
     </tr>
     <tr>
       <td>13.</td>
       <td>Mode of release of the award amount: (Give the details of endorsement made on the cheques)</td>
-      <td></td>
     </tr>
     <tr>
       <td>14.</td>
       <td>Remarks</td>
-      <td></td>
     </tr>
   </tbody>
 </table>
-<h4><b><u>FORM – XIX MOTOR ACCIDENT CLAIMS ANNUITY DEPOSIT (MACAD) SCHEME</u></b></h4>
+<h4>FORM – XIX</h4>
+<h4>MOTOR ACCIDENT CLAIMS ANNUITY DEPOSIT (MACAD) SCHEME</h4>
 <table style='white-space: pre-wrap;' border="1" class="dataframe">
   <thead>
 <tr>
@@ -17874,7 +16524,9 @@
 </table>
 
 <span class="header-text">172   THE GAZETTE OF INDIA : EXTRAORDINARY     [PART II—SEC. 3(i)]</span>
-<h4><b><u>FORM - XX FORMAT FOR THE INFORMATION OF MACT</u></b> <b>STAGE – I : ACCIDENT DETAILS (to be submitted by Investigating Officer within 90 days)</b></h4>
+<h4>FORM - XX</h4>
+<h4>FORMAT FOR THE INFORMATION OF MACT</h4>
+<h4>STAGE – I : ACCIDENT DETAILS (to be submitted by Investigating Officer within 90 days)</h4>
 <table style='white-space: pre-wrap;' border="1" class="dataframe">
   <thead>
 <tr>
@@ -17983,7 +16635,7 @@
 
 <span class="header-text">173</span>
 <span class="header-text">[भाग II—खण्ड <sup id="fnref-173-3"><a href="#fn-173-3">3</a></sup>(i)] भारत का राजपत्र : असाधारण</span>
-<h4><b>VEHICLE DETAILS</b></h4>
+<h4>VEHICLE DETAILS</h4>
 <table style='white-space: pre-wrap;' border="1" class="dataframe">
   <tbody>
     <tr>
@@ -18030,7 +16682,7 @@
     </tr>
   </tbody>
 </table>
-<h4><b>STAGE – II : CLAIM DETAILS (to be provided by MACT)</b></h4>
+<h4>STAGE – II : CLAIM DETAILS (to be provided by MACT)</h4>
 <table style='white-space: pre-wrap;' border="1" class="dataframe">
   <tbody>
     <tr>
@@ -18177,7 +16829,7 @@
 </table>
 
 <span class="header-text">174   THE GAZETTE OF INDIA : EXTRAORDINARY     [PART II—SEC. 3(i)]</span>
-<h4><b>CRIMINAL CASE DETAILS (to be provided by Magistrate Court)</b></h4>
+<h4>CRIMINAL CASE DETAILS (to be provided by Magistrate Court)</h4>
 <table style='white-space: pre-wrap;' border="1" class="dataframe">
   <tbody>
     <tr>
@@ -18220,6 +16872,12 @@
 <p>[F. No RT-11036/64/2019-MVl (Part 3)] AMIT VARADAN, Jt. Secy.</p>
 <p><b>Note</b>. - The principal rules were published in the Gazette of India, Extraordinary, Part-II, Section 3, Sub-section (i), <i>vide</i> notification number G.S.R. 590(E), dated the 2nd June, 1989 and last amended <i>vide</i> notification number G.S.R. 161(E), Dated, the 25th February, 2022.</p>
 <p>Uploaded by Dte. of Printing at Government of India Press, Ring Road, Mayapuri, New Delhi-110064 and Published by the Controller of Publications, Delhi-110054.</p>
+<section class="footnotes">
+<hr>
+<ol>
+<li id="fn-167-3" value="3">Age of the deceased………………………………………………………………… 4. Occupation of the deceased…………………………………………………….…… 5. Income of the deceased……………………………………………………………… 6. Name, age and relationship of legal representatives of deceased: <a href="#fnref-167-3">↩</a></li>
+</ol>
+</section>
 
 </body>
 </html>

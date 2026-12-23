@@ -8,6 +8,7 @@ LOGGER = logging.getLogger(__name__)
 REPEAT_SHARE = 0.25
 FOLLOW_PAGES = 1
 ROW_MATCH = 0.5
+UNWRAPPED_BLOCK_SHARE = 0.1
 
 
 def squash(text):
@@ -146,7 +147,7 @@ def extend_upwards(all_pgs, rows, first, floor, allowed_gap):
     return start
 
 
-def mark_repeated_pre_header(all_pgs):
+def mark_repeated_pre_header(all_pgs, table_unwrapped=False):
     rows = collect_rows(all_pgs)
     header = [i for i, r in enumerate(rows) if label_of(all_pgs, r) == "pre_header"]
     if not header:
@@ -183,6 +184,10 @@ def mark_repeated_pre_header(all_pgs):
 
         first_row = chain[0][0]
         start = extend_upwards(all_pgs, rows, first_row, last_header, inner_gap(rows, first_row, end))
+        block = sum(len(row["key"]) for row in rows[start:end + 1])
+        if table_unwrapped and recovered < UNWRAPPED_BLOCK_SHARE * block:
+            position += 1
+            continue
 
         seen = set()
         for i in range(start, end + 1):
